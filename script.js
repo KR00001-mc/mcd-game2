@@ -74,7 +74,7 @@
   const INGREDIENTS = {
     ketchup: { id: "ketchup", name: "ケチャップ", tag: "ケチャップ", color: "#d9261c", shape: "dots-red" },
     mustard: { id: "mustard", name: "マスタード", tag: "マスタード", color: "#f2c300", shape: "dots-yellow" },
-    tartar: { id: "tartar", name: "タルタルソース", tag: "FOF", color: "#f5f5dc", shape: "sauce-white" },
+    tartar: { id: "tartar", name: "タルタルソース", tag: "タルタル", color: "#f5f5dc", shape: "sauce-white" },
     sweet_lemon: { id: "sweet_lemon", name: "Mスイートレモンソース", tag: "レモン", color: "#fff3b0", shape: "sauce-white" },
     mustard_pepper: { id: "mustard_pepper", name: "マスタードペッパー", tag: "ペッパー", color: "#e6c27a", shape: "sauce-white" },
     bigmac_sauce: { id: "bigmac_sauce", name: "ビッグマックソース", tag: "BMソース", color: "#f4a460", shape: "sauce-white" },
@@ -604,7 +604,7 @@
   ];
 
   let recipes = loadRecipes();
-  let roster = loadRoster();
+  let roster = loadLocalRoster();
   let currentUser = null;
   let stats = createEmptyStats();
   let currentShift = "morning";
@@ -631,9 +631,10 @@
     timerId: null
   };
 
-  function init() {
+  async function init() {
     bindEvents();
     populateAdminSelects();
+    await syncRosterFromCloud();
 
     const savedUser = localStorage.getItem(STORAGE_KEY_CURRENT_USER);
     if (savedUser && findMatchingRosterName(savedUser)) {
@@ -657,7 +658,7 @@
     return roster.find(name => normalizeName(name) === target) || null;
   }
 
-  function loadRoster() {
+  function loadLocalRoster() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY_ROSTER);
       if (saved) {
@@ -668,8 +669,52 @@
     return [...DEFAULT_ROSTER];
   }
 
-  function saveRoster() {
+  function saveLocalRoster() {
     localStorage.setItem(STORAGE_KEY_ROSTER, JSON.stringify(roster));
+  }
+
+  async function syncRosterFromCloud() {
+    if (!GAS_WEBAPP_URL) return false;
+    try {
+      const res = await fetch(`${GAS_WEBAPP_URL}?action=getRoster&t=${Date.now()}`, {
+        method: "GET",
+        redirect: "follow"
+      });
+      const data = await res.json();
+      if (data && data.status === "success" && Array.isArray(data.roster) && data.roster.length > 0) {
+        roster = data.roster;
+        saveLocalRoster();
+        return true;
+      }
+    } catch (err) {
+      console.warn("名簿同期スキップ(キャッシュ使用):", err);
+    }
+    return false;
+  }
+
+  async function pushRosterToCloud(newList) {
+    if (!GAS_WEBAPP_URL) return false;
+    try {
+      const res = await fetch(GAS_WEBAPP_URL, {
+        method: "POST",
+        redirect: "follow",
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify({
+          action: "updateRoster",
+          password: ADMIN_PASS,
+          roster: newList
+        })
+      });
+      const data = await res.json();
+      if (data && data.status === "success") {
+        return true;
+      }
+    } catch (err) {
+      console.error("クラウド名簿更新エラー:", err);
+    }
+    return false;
   }
 
   function loadRecipes() {
@@ -1004,10 +1049,35 @@
     showView("view-play");
   }
 
+  function getActivePaletteItemsForShift(shift) {
+    const shiftRecipes = recipes.filter(r => r.shift === shift);
+    const usedIds = new Set();
+    let usesTeriyaki = false;
+
+    shiftRecipes.forEach(r => {
+      r.steps.forEach(s => {
+        if (s.item && s.item !== "teriyaki_patty") {
+          usedIds.add(s.item);
+        }
+        if (s.type === "dip_teriyaki" || s.type === "pick_teriyaki" || s.item === "teriyaki_patty") {
+          usesTeriyaki = true;
+        }
+      });
+    });
+
+    const filteredItems = PALETTE_ITEMS.filter(id => usedIds.has(id));
+    return { items: filteredItems, usesTeriyaki };
+  }
+
   function renderIngredientPalette() {
     const paletteEl = document.getElementById("ingredient-palette");
     paletteEl.innerHTML = "";
-    PALETTE_ITEMS.forEach(id => {
+
+    const { items, usesTeriyaki } = getActivePaletteItemsForShift(session.recipe.shift);
+    const vatEl = document.getElementById("teriyaki-vat");
+    vatEl.style.display = usesTeriyaki ? "flex" : "none";
+
+    items.forEach(id => {
       const ing = INGREDIENTS[id];
       const slot = document.createElement("div");
       slot.className = "ing-slot";
@@ -1582,15 +1652,27 @@
   }
 
   function bindEvents() {
-    document.getElementById("form-login").addEventListener("submit", (e) => {
+    document.getElementById("form-login").addEventListener("submit", async (e) => {
       e.preventDefault();
       const inputVal = document.getElementById("login-name-input").value;
-      const matched = findMatchingRosterName(inputVal);
+      const errorEl = document.getElementById("login-error");
+      const submitBtn = e.target.querySelector("button[type='submit']");
+
+      let matched = findMatchingRosterName(inputVal);
+      if (!matched) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = "名簿を確認中...";
+        await syncRosterFromCloud();
+        submitBtn.disabled = false;
+        submitBtn.textContent = "ログインして開始";
+        matched = findMatchingRosterName(inputVal);
+      }
+
       if (matched) {
-        document.getElementById("login-error").textContent = "";
+        errorEl.textContent = "";
         loginAsUser(matched);
       } else {
-        document.getElementById("login-error").textContent = "名簿に一致する氏名が見つかりません。漢字やフルネームを確認してください。";
+        errorEl.textContent = "名簿に一致する氏名が見つかりません。漢字やフルネームを確認してください。";
       }
     });
 
@@ -1646,10 +1728,11 @@
       });
     });
 
-    document.getElementById("btn-admin-login").addEventListener("click", () => {
+    document.getElementById("btn-admin-login").addEventListener("click", async () => {
       const pw = document.getElementById("admin-password-input").value;
       if (pw === ADMIN_PASS) {
         document.getElementById("modal-admin-auth").classList.remove("active");
+        await syncRosterFromCloud();
         renderAdminList();
         showView("view-admin");
       } else {
@@ -1666,22 +1749,36 @@
       }
     });
 
-    document.getElementById("btn-roster-add").addEventListener("click", () => {
+    document.getElementById("btn-roster-add").addEventListener("click", async () => {
       const input = document.getElementById("input-roster-add");
+      const addBtn = document.getElementById("btn-roster-add");
       const newName = input.value.trim();
       if (!newName) return;
       if (findMatchingRosterName(newName)) {
         alert("すでに名簿に登録されている氏名です。");
         return;
       }
-      roster.push(newName);
-      saveRoster();
+      const nextRoster = [...roster, newName];
+      addBtn.disabled = true;
+      addBtn.textContent = "同期中...";
+      const ok = await pushRosterToCloud(nextRoster);
+      addBtn.disabled = false;
+      addBtn.textContent = "追加";
+
+      roster = nextRoster;
+      saveLocalRoster();
       input.value = "";
       renderAdminRoster();
-      alert(`「${newName}」を名簿に追加しました。`);
+
+      if (ok) {
+        alert(`「${newName}」を名簿に追加し、全端末へ共有しました。`);
+      } else {
+        alert(`「${newName}」をこの端末に保存しましたが、スプレッドシートへの同期に失敗しました。通信環境を確認して「名簿を保存する」を再度押してください。`);
+      }
     });
 
-    document.getElementById("btn-roster-save").addEventListener("click", () => {
+    document.getElementById("btn-roster-save").addEventListener("click", async () => {
+      const saveBtn = document.getElementById("btn-roster-save");
       const lines = document.getElementById("textarea-roster").value
         .split(/\r?\n/)
         .map(line => line.trim())
@@ -1690,17 +1787,34 @@
         alert("名簿を0名にすることはできません。");
         return;
       }
-      roster = Array.from(new Set(lines));
-      saveRoster();
+      const nextRoster = Array.from(new Set(lines));
+      saveBtn.disabled = true;
+      saveBtn.textContent = "スプレッドシートへ保存中...";
+      const ok = await pushRosterToCloud(nextRoster);
+      saveBtn.disabled = false;
+      saveBtn.textContent = "名簿を保存する";
+
+      roster = nextRoster;
+      saveLocalRoster();
       renderAdminRoster();
-      alert(`名簿を保存しました（全${roster.length}名）。`);
+
+      if (ok) {
+        alert(`名簿を保存し、全端末へ共有しました（全${roster.length}名）。`);
+      } else {
+        alert("この端末には保存しましたが、スプレッドシートへの同期に失敗しました。GASの再デプロイ設定を確認してください。");
+      }
     });
 
-    document.getElementById("btn-roster-reset").addEventListener("click", () => {
-      if (confirm("登録名簿を初期状態（113名）に戻しますか？")) {
-        roster = [...DEFAULT_ROSTER];
-        saveRoster();
+    document.getElementById("btn-roster-reset").addEventListener("click", async () => {
+      if (confirm("登録名簿を初期状態（113名）に戻し、全端末に反映しますか？")) {
+        const nextRoster = [...DEFAULT_ROSTER];
+        const ok = await pushRosterToCloud(nextRoster);
+        roster = nextRoster;
+        saveLocalRoster();
         renderAdminRoster();
+        if (ok) {
+          alert("初期名簿に戻し、全端末へ共有しました。");
+        }
       }
     });
 
