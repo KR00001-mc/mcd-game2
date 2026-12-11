@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>キッチンオペレーション トレーニング（朝トレ・クルトレ）</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <section id="view-home" class="view active">
+      <header class="app-header">
+        <div class="header-title">
+          <h1>KITCHEN TRAINING</h1>
+          <span class="subtitle">Training for crew</span>
+        </div>
+        <button id="btn-open-admin" class="btn-header-sub">管理</button>
+      </header>
+
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-shift="morning">朝トレ (BF)</button>
+        <button class="mode-tab" data-shift="day">クルトレ (DAY)</button>
+      </div>
+
+      <div class="challenge-bar">
+        <button id="btn-time-attack" class="btn-challenge primary">
+          KVS 3連続タイムアタック
+        </button>
+        <button id="btn-weakness" class="btn-challenge secondary">
+          苦手克服モード (<span id="weak-count">0</span>)
+        </button>
+      </div>
+
+      <div class="section-label-row">
+        <span id="list-category-title" class="section-label">商品一覧</span>
+        <span id="stats-summary" class="stats-badge">クリア済: 0 / 0</span>
+      </div>
+
+      <div id="menu-list" class="menu-list"></div>
+    </section>
+
+    <section id="view-prep" class="view">
+      <header class="game-header">
+        <div class="kvs-box">
+          <span class="kvs-time" id="prep-timer">00.0s</span>
+          <span class="kvs-name" id="prep-kvs-name">KVS: ---</span>
+        </div>
+        <button class="btn-quit" id="btn-prep-quit">中断</button>
+      </header>
+
+      <div class="prep-container">
+        <div class="prep-step-indicator" id="prep-step-dots"></div>
+        <h2 class="prep-instruction" id="prep-instruction">選択してください</h2>
+        <div class="prep-grid" id="prep-options"></div>
+      </div>
+    </section>
+
+    <section id="view-play" class="view">
+      <header class="game-header">
+        <div class="kvs-box">
+          <span class="kvs-time" id="play-timer">00.0s</span>
+          <span class="kvs-name" id="play-kvs-name">KVS: ---</span>
+        </div>
+        <div class="header-controls">
+          <button id="btn-toggle-assist" class="btn-tool active">ガイドON</button>
+          <button id="btn-open-recipe" class="btn-tool">手順</button>
+          <button id="btn-play-quit" class="btn-quit">中断</button>
+        </div>
+      </header>
+
+      <div class="area-ingredients">
+        <div class="ingredient-scroll" id="ingredient-palette"></div>
+        <div class="swipe-hint">左右にスワイプして原材料を選択</div>
+      </div>
+
+      <div class="area-status">
+        <div class="selected-box">
+          <div class="selected-label">選択中の原材料</div>
+          <div class="selected-value" id="selected-ingredient-name">なし</div>
+        </div>
+        <div class="teriyaki-vat" id="teriyaki-vat" role="button" tabindex="0">
+          <div class="vat-sauce">
+            <div class="vat-patty" id="vat-patty-visual"></div>
+          </div>
+          <span class="vat-label">てりやきソース</span>
+        </div>
+      </div>
+
+      <div class="assist-banner" id="assist-banner">
+        次の工程: <strong id="assist-text">---</strong>
+      </div>
+
+      <div class="area-workbench" id="workbench">
+        <div class="wrap-sheet" id="wrap-sheet">
+          <div class="wrap-watermark" id="wrap-watermark">WRAP</div>
+          <div class="buns-stage" id="buns-stage"></div>
+        </div>
+      </div>
+
+      <div class="feedback-overlay" id="feedback-overlay">
+        <div class="feedback-mark" id="feedback-mark">×</div>
+        <div class="feedback-msg" id="feedback-msg">手順が違います</div>
+      </div>
+    </section>
+
+    <div class="modal" id="modal-result">
+      <div class="modal-card result-card">
+        <div class="result-rank" id="result-rank">S</div>
+        <h3 class="result-title" id="result-title">ORDER COMPLETE!</h3>
+        <p class="result-product" id="result-product-name">ソーセージマフィン</p>
+        <div class="result-metrics">
+          <div class="metric">
+            <span class="metric-label">タイム</span>
+            <span class="metric-val" id="result-time">12.4s</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">ベスト</span>
+            <span class="metric-val" id="result-best">10.8s</span>
+          </div>
+          <div class="metric">
+            <span class="metric-label">ミス回数</span>
+            <span class="metric-val" id="result-miss">0回</span>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="btn-retry" class="btn-modal secondary">もう一度</button>
+          <button id="btn-next-order" class="btn-modal primary">次へ (BUMP)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-recipe">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="recipe-modal-title">調理手順</h3>
+          <button class="btn-close-modal" data-close="modal-recipe">閉じる</button>
+        </div>
+        <div class="recipe-prep-info" id="recipe-prep-info"></div>
+        <ol class="recipe-steps-list" id="recipe-steps-list"></ol>
+      </div>
+    </div>
+
+    <div class="modal" id="modal-admin-auth">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>管理者ログイン</h3>
+          <button class="btn-close-modal" data-close="modal-admin-auth">閉じる</button>
+        </div>
+        <p class="modal-desc">レシピの追加・編集・削除を行うには管理者パスワードを入力してください。（初期値: admin1234）</p>
+        <input type="password" id="admin-password-input" class="form-input" placeholder="パスワードを入力">
+        <p id="admin-auth-error" class="error-text"></p>
+        <button id="btn-admin-login" class="btn-modal primary full">ログイン</button>
+      </div>
+    </div>
+
+    <section id="view-admin" class="view">
+      <header class="app-header admin-header">
+        <div class="header-title">
+          <h1>RECIPE EDITOR</h1>
+          <span class="subtitle">管理者メニュー編集</span>
+        </div>
+        <button id="btn-exit-admin" class="btn-header-sub">完了して戻る</button>
+      </header>
+
+      <div class="admin-toolbar">
+        <button id="btn-admin-new" class="btn-admin-action primary">+ 新規メニュー追加</button>
+        <button id="btn-admin-export" class="btn-admin-action">JSON書き出し</button>
+        <label class="btn-admin-action file-label">
+          JSON読込
+          <input type="file" id="input-admin-import" accept=".json" hidden>
+        </label>
+        <button id="btn-admin-reset" class="btn-admin-action danger">初期データに戻す</button>
+      </div>
+
+      <div id="admin-menu-list" class="admin-list"></div>
+    </section>
+
+    <div class="modal" id="modal-edit-menu">
+      <div class="modal-card modal-large">
+        <div class="modal-header">
+          <h3 id="edit-modal-title">メニュー編集</h3>
+          <button class="btn-close-modal" data-close="modal-edit-menu">キャンセル</button>
+        </div>
+        <form id="form-edit-menu" class="edit-form">
+          <input type="hidden" id="edit-id">
+          <div class="form-row">
+            <label>商品名</label>
+            <input type="text" id="edit-name" class="form-input" required placeholder="例: ソーセージマフィン">
+          </div>
+          <div class="form-row two-col">
+            <div>
+              <label>KVS略称</label>
+              <input type="text" id="edit-kvs" class="form-input" required placeholder="例: ソーセージ">
+            </div>
+            <div>
+              <label>時間帯区分</label>
+              <select id="edit-shift" class="form-input">
+                <option value="morning">朝トレ (BF)</option>
+                <option value="day">クルトレ (DAY)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div>
+              <label>使用バンズ</label>
+              <select id="edit-bun" class="form-input"></select>
+            </div>
+            <div>
+              <label>温め方（DAY用）</label>
+              <select id="edit-heat" class="form-input">
+                <option value="toast">焼成する</option>
+                <option value="steam">蒸す</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row two-col">
+            <div>
+              <label>ラップ / BOX</label>
+              <select id="edit-wrap" class="form-input"></select>
+            </div>
+            <div>
+              <label>目標タイム(秒)</label>
+              <input type="number" id="edit-target-time" class="form-input" value="15" min="5" max="120">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="steps-header">
+              <label>調理手順（上から順に実行）</label>
+              <button type="button" id="btn-add-step" class="btn-small">+ 工程を追加</button>
+            </div>
+            <div id="edit-steps-container" class="edit-steps-container"></div>
+          </div>
+
+          <button type="submit" class="btn-modal primary full">保存する</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
