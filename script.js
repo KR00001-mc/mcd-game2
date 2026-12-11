@@ -2,6 +2,7 @@
   const STORAGE_KEY_RECIPES = "mcd_kitchen_recipes_v3";
   const STORAGE_KEY_STATS = "mcd_kitchen_stats_v1";
   const ADMIN_PASS = "admin1234";
+  const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxg2QcJS8R1kcuicN3hVX3N9sbokzH90L4FqQchFw3m3kCOL6Hvjb12atGDRv9iM2L8/exec";
 
   const BUN_TYPES = {
     muffin: { id: "muffin", name: "イングリッシュマフィン", surface: "bun-surface-muffin", slots: ["heel", "crown"] },
@@ -81,9 +82,7 @@
     "pork_patty", "chicken_patty", "mj_chicken", "shrimp_portion", "fish_portion"
   ];
 
-  // 全28品目（朝10品 + 昼18品）
   const DEFAULT_RECIPES = [
-    // === 朝トレ (BF: 10品) ===
     {
       id: "bf_sausage",
       shift: "morning",
@@ -244,8 +243,6 @@
         { type: "close", source: "crown", target: "heel", label: "グリドル(クラウン)をのせる" }
       ]
     },
-
-    // === クルトレ (DAY: 18品) ===
     {
       id: "day_hb",
       shift: "day",
@@ -597,6 +594,8 @@
     placedLayers: { heel: [], club: [], crown: [] },
     mergedSlots: { heel: false, club: false, crown: false },
     missCount: 0,
+    currentOrderMisses: [],
+    sessionLogs: [],
     startTime: 0,
     timerId: null
   };
@@ -723,6 +722,10 @@
     session.placedLayers = { heel: [], club: [], crown: [] };
     session.mergedSlots = { heel: false, club: false, crown: false };
     session.missCount = 0;
+    session.currentOrderMisses = [];
+    if (session.queueIndex === 0) {
+      session.sessionLogs = [];
+    }
     session.startTime = performance.now();
 
     if (session.timerId) clearInterval(session.timerId);
@@ -1176,6 +1179,7 @@
 
   function recordMiss(message) {
     session.missCount++;
+    session.currentOrderMisses.push(message);
     if (session.recipe) {
       const id = session.recipe.id;
       stats.missHistory[id] = (stats.missHistory[id] || 0) + 1;
@@ -1234,6 +1238,38 @@
     document.getElementById("result-time").textContent = `${elapsed.toFixed(1)}s`;
     document.getElementById("result-best").textContent = `${stats.bestTimes[recipe.id].toFixed(1)}s`;
     document.getElementById("result-miss").textContent = `${session.missCount}回`;
+
+    const modeLabelMap = {
+      single: currentShift === "morning" ? "朝トレ(単発)" : "クルトレ(単発)",
+      timeattack: currentShift === "morning" ? "朝トレ(3連続TA)" : "クルトレ(3連続TA)",
+      weakness: "苦手克服モード"
+    };
+
+    session.sessionLogs.push({
+      qNum: session.queueIndex + 1,
+      name: `${recipe.name} [${recipe.kvs}]`,
+      correctNote: `ランク:${rank} / タイム:${elapsed.toFixed(1)}s (目標:${recipe.targetTime}s) / ミス:${session.missCount}回`,
+      isCorrect: session.missCount === 0,
+      reason: session.currentOrderMisses.length > 0 ? session.currentOrderMisses.join("、") : ""
+    });
+
+    const isLastOrder = session.queueIndex + 1 >= session.queue.length;
+    if (isLastOrder) {
+      const totalMiss = session.sessionLogs.reduce((acc, item) => {
+        const m = item.correctNote.match(/ミス:(\d+)回/);
+        return acc + (m ? Number(m[1]) : 0);
+      }, 0);
+      const summaryText = session.mode === "single"
+        ? `${recipe.name} / ランク${rank} (${elapsed.toFixed(1)}s・ミス${session.missCount}回)`
+        : `${session.sessionLogs.length}品完了 / 合計ミス${totalMiss}回`;
+
+      sendPlayLogToGAS({
+        timestamp: formatTimestamp(new Date()),
+        mode: modeLabelMap[session.mode] || session.mode,
+        resultText: summaryText,
+        questions: session.sessionLogs
+      });
+    }
 
     const hasNext = session.queueIndex + 1 < session.queue.length;
     document.getElementById("btn-next-order").textContent = hasNext ? "次のオーダーへ (BUMP)" : "ホームへ戻る (BUMP)";
@@ -1530,6 +1566,24 @@
     if (session.timerId) clearInterval(session.timerId);
     renderHome();
     showView("view-home");
+  }
+
+  function formatTimestamp(date) {
+    const pad = n => String(n).padStart(2, "0");
+    return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ` +
+           `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  }
+
+  function sendPlayLogToGAS(payload) {
+    if (!GAS_WEBAPP_URL) return;
+    fetch(GAS_WEBAPP_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    }).catch(err => console.error("GAS送信エラー:", err));
   }
 
   init();
