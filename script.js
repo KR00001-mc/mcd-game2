@@ -1,8 +1,36 @@
 (() => {
   const STORAGE_KEY_RECIPES = "mcd_kitchen_recipes_v3";
-  const STORAGE_KEY_STATS = "mcd_kitchen_stats_v1";
-  const ADMIN_PASS = "admin1234";
+  const STORAGE_KEY_STATS_PREFIX = "mcd_kitchen_stats_user_";
+  const STORAGE_KEY_ROSTER = "mcd_kitchen_roster_v1";
+  const STORAGE_KEY_CURRENT_USER = "mcd_kitchen_current_user_v1";
+  const ADMIN_PASS = "197107";
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxg2QcJS8R1kcuicN3hVX3N9sbokzH90L4FqQchFw3m3kCOL6Hvjb12atGDRv9iM2L8/exec";
+
+  const DEFAULT_ROSTER = [
+    "青木陸", "新井カリナ", "新井ダニエレ", "イアンスレイマニ", "池田朋美",
+    "石黒洸太朗", "市井真虎", "伊藤歩夢", "井上葵", "井之口健司",
+    "今村啓亮", "今村凪沙", "岩下広樹", "岩田知実", "上田翔琉",
+    "上野臣", "浦谷陽", "雲林院莉愛", "大井有加", "大川駿介",
+    "大川琳太郎", "大杉沙織", "大隅明日香", "大坪空", "大坪希望",
+    "大西駿誠", "大野杏奏", "大野結々", "大橋佳代", "大平涼華",
+    "岡田萌衣", "岡部玲司", "小川陽輝", "小川美咲", "奥村千尋",
+    "奥村政弥", "織田朱莉", "加藤穂高", "鐘鋳凌", "鎌田里桜奈",
+    "川井彩夢", "川副正明", "木島莉菜", "北川奨", "北野裕也",
+    "木下桃花", "久保田史", "源太耀", "河内亮太", "兒玉萌",
+    "小森楓乃", "小山和希", "作本奏瑠", "佐藤美織", "山王由稀",
+    "島田悠翔", "杉村誓哉", "杉本加奈子", "高橋督和", "竹田まひる",
+    "田中李音", "田鍋樟真", "谷龍之介", "築田奈緒子", "津崎愛",
+    "津崎瑞穂", "辻葉乃花", "砥綿俊介", "中井那津子", "中川隆登",
+    "中島雪那", "中野真希", "中村快", "中村駿次郎", "中村心柚",
+    "長坂幸菜", "鍋田唯人", "仁賀文埜", "西口朱莉", "西澤千尋",
+    "西村太一", "野上翔", "野田彰佑", "橋爪椿生", "畑中大河",
+    "福島いぶき", "藤井翼", "藤川夏希", "藤林慧汰朗", "藤原慶",
+    "船木美琴", "古川ジトラー", "逸見武志", "堀田真弓", "堀池美笹",
+    "松田或都", "松本悠吾", "眞鍋晶伍", "水井愛花梨", "水野政子",
+    "南井紳之介", "宮嵜悠", "宮田保子", "森住美希", "薮木洋子",
+    "山口葵", "山田陽菜", "山本千波", "吉澤彦十", "芳原叶",
+    "依田万葉", "淀隆星", "和田康佑"
+  ];
 
   const BUN_TYPES = {
     muffin: { id: "muffin", name: "イングリッシュマフィン", surface: "bun-surface-muffin", slots: ["heel", "crown"] },
@@ -576,9 +604,12 @@
   ];
 
   let recipes = loadRecipes();
-  let stats = loadStats();
+  let roster = loadRoster();
+  let currentUser = null;
+  let stats = createEmptyStats();
   let currentShift = "morning";
   let assistEnabled = true;
+  let adminReturnView = "view-home";
 
   let session = {
     mode: "single",
@@ -603,7 +634,42 @@
   function init() {
     bindEvents();
     populateAdminSelects();
-    renderHome();
+
+    const savedUser = localStorage.getItem(STORAGE_KEY_CURRENT_USER);
+    if (savedUser && findMatchingRosterName(savedUser)) {
+      loginAsUser(findMatchingRosterName(savedUser));
+    } else {
+      showView("view-login");
+    }
+  }
+
+  function createEmptyStats() {
+    return { bestTimes: {}, missHistory: {}, clears: {} };
+  }
+
+  function normalizeName(str) {
+    return String(str || "").replace(/[\s\u3000]+/g, "").trim();
+  }
+
+  function findMatchingRosterName(inputName) {
+    const target = normalizeName(inputName);
+    if (!target) return null;
+    return roster.find(name => normalizeName(name) === target) || null;
+  }
+
+  function loadRoster() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_ROSTER);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return [...DEFAULT_ROSTER];
+  }
+
+  function saveRoster() {
+    localStorage.setItem(STORAGE_KEY_ROSTER, JSON.stringify(roster));
   }
 
   function loadRecipes() {
@@ -618,16 +684,55 @@
     localStorage.setItem(STORAGE_KEY_RECIPES, JSON.stringify(recipes));
   }
 
-  function loadStats() {
+  function loadUserStats(userName) {
+    if (!userName || userName === "ゲスト") {
+      return createEmptyStats();
+    }
     try {
-      const saved = localStorage.getItem(STORAGE_KEY_STATS);
+      const saved = localStorage.getItem(STORAGE_KEY_STATS_PREFIX + normalizeName(userName));
       if (saved) return JSON.parse(saved);
     } catch (e) {}
-    return { bestTimes: {}, missHistory: {}, clears: {} };
+    return createEmptyStats();
   }
 
   function saveStats() {
-    localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(stats));
+    if (!currentUser || currentUser === "ゲスト") return;
+    localStorage.setItem(STORAGE_KEY_STATS_PREFIX + normalizeName(currentUser), JSON.stringify(stats));
+  }
+
+  function loginAsUser(matchedName) {
+    currentUser = matchedName;
+    localStorage.setItem(STORAGE_KEY_CURRENT_USER, matchedName);
+    stats = loadUserStats(matchedName);
+    updateUserHeader();
+    renderHome();
+    showView("view-home");
+  }
+
+  function loginAsGuest() {
+    currentUser = "ゲスト";
+    localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+    stats = createEmptyStats();
+    updateUserHeader();
+    renderHome();
+    showView("view-home");
+  }
+
+  function logout() {
+    if (session.timerId) clearInterval(session.timerId);
+    currentUser = null;
+    stats = createEmptyStats();
+    localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+    document.getElementById("login-name-input").value = "";
+    document.getElementById("login-error").textContent = "";
+    showView("view-login");
+  }
+
+  function updateUserHeader() {
+    const badge = document.getElementById("current-user-label");
+    const isGuest = !currentUser || currentUser === "ゲスト";
+    badge.textContent = isGuest ? "ゲストモード (記録なし)" : `${currentUser} さん`;
+    badge.classList.toggle("guest", isGuest);
   }
 
   function showView(viewId) {
@@ -641,8 +746,11 @@
     document.getElementById("list-category-title").textContent =
       currentShift === "morning" ? "朝トレ 商品一覧 (BF)" : "クルトレ 商品一覧 (DAY)";
 
+    const isGuest = !currentUser || currentUser === "ゲスト";
     const clearedCount = filtered.filter(r => stats.clears[r.id]).length;
-    document.getElementById("stats-summary").textContent = `クリア済: ${clearedCount} / ${filtered.length}`;
+    document.getElementById("stats-summary").textContent = isGuest
+      ? "ゲストプレイ中"
+      : `クリア済: ${clearedCount} / ${filtered.length}`;
 
     const weakIds = Object.keys(stats.missHistory).filter(id => stats.missHistory[id] > 0);
     document.getElementById("weak-count").textContent = weakIds.length;
@@ -701,6 +809,10 @@
   }
 
   function startWeaknessMode() {
+    if (!currentUser || currentUser === "ゲスト") {
+      alert("ゲストプレイ中は苦手記録が保存されないため、氏名でログインすると利用できます。");
+      return;
+    }
     const weakRecipes = recipes.filter(r => (stats.missHistory[r.id] || 0) > 0);
     if (weakRecipes.length === 0) {
       alert("現在ミス記録のある苦手メニューはありません。素晴らしい！");
@@ -1180,7 +1292,7 @@
   function recordMiss(message) {
     session.missCount++;
     session.currentOrderMisses.push(message);
-    if (session.recipe) {
+    if (session.recipe && currentUser && currentUser !== "ゲスト") {
       const id = session.recipe.id;
       stats.missHistory[id] = (stats.missHistory[id] || 0) + 1;
       saveStats();
@@ -1216,15 +1328,18 @@
     clearInterval(session.timerId);
     const elapsed = (performance.now() - session.startTime) / 1000;
     const recipe = session.recipe;
+    const isGuest = !currentUser || currentUser === "ゲスト";
 
-    stats.clears[recipe.id] = (stats.clears[recipe.id] || 0) + 1;
-    if (!stats.bestTimes[recipe.id] || elapsed < stats.bestTimes[recipe.id]) {
-      stats.bestTimes[recipe.id] = elapsed;
+    if (!isGuest) {
+      stats.clears[recipe.id] = (stats.clears[recipe.id] || 0) + 1;
+      if (!stats.bestTimes[recipe.id] || elapsed < stats.bestTimes[recipe.id]) {
+        stats.bestTimes[recipe.id] = elapsed;
+      }
+      if (session.missCount === 0 && stats.missHistory[recipe.id] > 0) {
+        stats.missHistory[recipe.id] = Math.max(0, stats.missHistory[recipe.id] - 1);
+      }
+      saveStats();
     }
-    if (session.missCount === 0 && stats.missHistory[recipe.id] > 0) {
-      stats.missHistory[recipe.id] = Math.max(0, stats.missHistory[recipe.id] - 1);
-    }
-    saveStats();
 
     let rank = "B";
     if (session.missCount === 0 && elapsed <= recipe.targetTime) {
@@ -1236,7 +1351,9 @@
     document.getElementById("result-rank").textContent = rank;
     document.getElementById("result-product-name").textContent = recipe.name;
     document.getElementById("result-time").textContent = `${elapsed.toFixed(1)}s`;
-    document.getElementById("result-best").textContent = `${stats.bestTimes[recipe.id].toFixed(1)}s`;
+    document.getElementById("result-best").textContent = isGuest
+      ? "記録なし"
+      : `${stats.bestTimes[recipe.id].toFixed(1)}s`;
     document.getElementById("result-miss").textContent = `${session.missCount}回`;
 
     const modeLabelMap = {
@@ -1265,6 +1382,7 @@
 
       sendPlayLogToGAS({
         timestamp: formatTimestamp(new Date()),
+        userName: isGuest ? "ゲスト" : currentUser,
         mode: modeLabelMap[session.mode] || session.mode,
         resultText: summaryText,
         questions: session.sessionLogs
@@ -1302,7 +1420,13 @@
       .map(w => `<option value="${w.id}">${w.name}</option>`).join("");
   }
 
+  function renderAdminRoster() {
+    document.getElementById("roster-count").textContent = roster.length;
+    document.getElementById("textarea-roster").value = roster.join("\n");
+  }
+
   function renderAdminList() {
+    renderAdminRoster();
     const listEl = document.getElementById("admin-menu-list");
     listEl.innerHTML = "";
     recipes.forEach(recipe => {
@@ -1450,7 +1574,32 @@
     renderAdminList();
   }
 
+  function openAdminAuthModal(fromView) {
+    adminReturnView = fromView;
+    document.getElementById("admin-password-input").value = "";
+    document.getElementById("admin-auth-error").textContent = "";
+    document.getElementById("modal-admin-auth").classList.add("active");
+  }
+
   function bindEvents() {
+    document.getElementById("form-login").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const inputVal = document.getElementById("login-name-input").value;
+      const matched = findMatchingRosterName(inputVal);
+      if (matched) {
+        document.getElementById("login-error").textContent = "";
+        loginAsUser(matched);
+      } else {
+        document.getElementById("login-error").textContent = "名簿に一致する氏名が見つかりません。漢字やフルネームを確認してください。";
+      }
+    });
+
+    document.getElementById("btn-guest-login").addEventListener("click", loginAsGuest);
+    document.getElementById("btn-logout").addEventListener("click", logout);
+
+    document.getElementById("btn-open-admin-login").addEventListener("click", () => openAdminAuthModal("view-login"));
+    document.getElementById("btn-open-admin").addEventListener("click", () => openAdminAuthModal("view-home"));
+
     document.querySelectorAll(".mode-tab").forEach(tab => {
       tab.addEventListener("click", () => {
         document.querySelectorAll(".mode-tab").forEach(t => t.classList.remove("active"));
@@ -1497,12 +1646,6 @@
       });
     });
 
-    document.getElementById("btn-open-admin").addEventListener("click", () => {
-      document.getElementById("admin-password-input").value = "";
-      document.getElementById("admin-auth-error").textContent = "";
-      document.getElementById("modal-admin-auth").classList.add("active");
-    });
-
     document.getElementById("btn-admin-login").addEventListener("click", () => {
       const pw = document.getElementById("admin-password-input").value;
       if (pw === ADMIN_PASS) {
@@ -1515,8 +1658,50 @@
     });
 
     document.getElementById("btn-exit-admin").addEventListener("click", () => {
-      renderHome();
-      showView("view-home");
+      if (adminReturnView === "view-home" && currentUser) {
+        renderHome();
+        showView("view-home");
+      } else {
+        showView("view-login");
+      }
+    });
+
+    document.getElementById("btn-roster-add").addEventListener("click", () => {
+      const input = document.getElementById("input-roster-add");
+      const newName = input.value.trim();
+      if (!newName) return;
+      if (findMatchingRosterName(newName)) {
+        alert("すでに名簿に登録されている氏名です。");
+        return;
+      }
+      roster.push(newName);
+      saveRoster();
+      input.value = "";
+      renderAdminRoster();
+      alert(`「${newName}」を名簿に追加しました。`);
+    });
+
+    document.getElementById("btn-roster-save").addEventListener("click", () => {
+      const lines = document.getElementById("textarea-roster").value
+        .split(/\r?\n/)
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+      if (lines.length === 0) {
+        alert("名簿を0名にすることはできません。");
+        return;
+      }
+      roster = Array.from(new Set(lines));
+      saveRoster();
+      renderAdminRoster();
+      alert(`名簿を保存しました（全${roster.length}名）。`);
+    });
+
+    document.getElementById("btn-roster-reset").addEventListener("click", () => {
+      if (confirm("登録名簿を初期状態（113名）に戻しますか？")) {
+        roster = [...DEFAULT_ROSTER];
+        saveRoster();
+        renderAdminRoster();
+      }
     });
 
     document.getElementById("btn-admin-new").addEventListener("click", () => openEditModal(null));
