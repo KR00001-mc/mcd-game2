@@ -1,9 +1,9 @@
 (() => {
-  const STORAGE_KEY_RECIPES = "mcd_kitchen_recipes_v3";
   const STORAGE_KEY_STATS_PREFIX = "mcd_kitchen_stats_user_";
   const STORAGE_KEY_ROSTER = "mcd_kitchen_roster_v1";
   const STORAGE_KEY_CURRENT_USER = "mcd_kitchen_current_user_v1";
   const ADMIN_PASS = "197107";
+  const ADMIN_SHEET_URL = "https://docs.google.com/spreadsheets/d/1zVrJH6fX9nBimHYlcc_eExBd3yzW4y_lviB2EVcjgLk/edit?gid=0#gid=0";
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxg2QcJS8R1kcuicN3hVX3N9sbokzH90L4FqQchFw3m3kCOL6Hvjb12atGDRv9iM2L8/exec";
 
   const DEFAULT_ROSTER = [
@@ -35,6 +35,7 @@
   const BUN_TYPES = {
     muffin: { id: "muffin", name: "イングリッシュマフィン", surface: "bun-surface-muffin", slots: ["heel", "crown"] },
     griddle: { id: "griddle", name: "マックグリドルバンズ", surface: "bun-surface-griddle", slots: ["heel", "crown"] },
+    gracoro: { id: "gracoro", name: "グラコロバンズ", surface: "bun-surface-regular", slots: ["heel", "crown"] },
     regular: { id: "regular", name: "レギュラーバンズ", surface: "bun-surface-regular", slots: ["crown", "heel"] },
     sesame: { id: "sesame", name: "セサミバンズ", surface: "bun-surface-regular", slots: ["crown", "heel"] },
     poppy: { id: "poppy", name: "ポピーシードバンズ", surface: "bun-surface-regular", slots: ["crown", "heel"] },
@@ -53,6 +54,9 @@
     wrap_bacon_egg: { id: "wrap_bacon_egg", name: "ベーコンエッグラップ", bg: "#d2e8ec", stripe: "#6a3d7d", code: "BACON EGG McSANDWICH" },
     wrap_griddle: { id: "wrap_griddle", name: "グリドル共用ラップ", bg: "#dfd0b8", stripe: "#8b4513", code: "McGRIDDLES" },
     box_fof: { id: "box_fof", name: "フィレオフィッシュBOX", bg: "#e8eef2", stripe: "#0088cc", code: "FILET-O-FISH BOX" },
+    wrap_gracoro: { id: "wrap_gracoro", name: "グラコロラップ", bg: "#f7e38c", stripe: "#d94e1f", code: "GRACORO" },
+    wrap_gracoro_bolognese: { id: "wrap_gracoro_bolognese", name: "コク旨ボロネーゼグラコロラップ", bg: "#f5e6d3", stripe: "#b8292f", code: "BOLOGNESE GRACORO" },
+    wrap_gracoro_onion: { id: "wrap_gracoro_onion", name: "とろ〜りオニオングラタン風グラコロラップ", bg: "#efe2d1", stripe: "#6d3b24", code: "ONION GRATIN GRACORO" },
     wrap_hb: { id: "wrap_hb", name: "ハンバーガーラップ", bg: "#f7f5f0", stripe: "#c8102e", code: "HAMBURGER" },
     wrap_cb: { id: "wrap_cb", name: "チーズバーガーラップ", bg: "#f7f5f0", stripe: "#ffc72c", code: "CHEESEBURGER" },
     wrap_dcb: { id: "wrap_dcb", name: "ダブルチーズラップ", bg: "#f7f5f0", stripe: "#7a3e1d", code: "DOUBLE CHEESEBURGER" },
@@ -81,10 +85,16 @@
     spicy_sauce: { id: "spicy_sauce", name: "スパイシーソース", tag: "スパイシー", color: "#e85d24", shape: "dots-red" },
     garlic_pepper: { id: "garlic_pepper", name: "ガーリックペッパーソース", tag: "ガーリック", color: "#2b211a", shape: "dots-dark" },
     aburi_soy: { id: "aburi_soy", name: "炙り醤油風ソース", tag: "炙り醤油", color: "#3d1e0d", shape: "dots-dark" },
+    egg_sauce: { id: "egg_sauce", name: "タマゴソース", tag: "タマゴS", color: "#f7c844", shape: "dots-yellow" },
+    premium_croquette_sauce: { id: "premium_croquette_sauce", name: "プレミアムコロッケソース 4g", tag: "コロッケS", color: "#3b1c0e", shape: "ring-dark" },
+    tomato_bolognese: { id: "tomato_bolognese", name: "トマトボロネーゼフィリング", tag: "ボロネーゼ", color: "#7a251d", shape: "sauce-filling" },
+    cheese_sauce: { id: "cheese_sauce", name: "チーズソース", tag: "チーズS", color: "#f7eed2", shape: "sauce-white" },
+    onion_gratin: { id: "onion_gratin", name: "オニオングラタンフィリング", tag: "オニオンG", color: "#542d1a", shape: "sauce-filling" },
     onion: { id: "onion", name: "オニオン 3.5g", tag: "オニオン", color: "#ffffff", shape: "onion" },
     pickles: { id: "pickles", name: "ピクルス", tag: "ピクルス", color: "#4d7c2b", shape: "pickles" },
     shred_lettuce: { id: "shred_lettuce", name: "シュレッドレタス", tag: "Sレタス", color: "#7cc943", shape: "lettuce" },
     slice_lettuce: { id: "slice_lettuce", name: "スライスレタス", tag: "レタス", color: "#68b832", shape: "lettuce" },
+    slice_cabbage: { id: "slice_cabbage", name: "スライスキャベツ 10g", tag: "キャベツ", color: "#b5e079", shape: "cabbage" },
     cheese: { id: "cheese", name: "スライスチーズ", tag: "チーズ", color: "#ffae00", shape: "cheese" },
     white_cheddar: { id: "white_cheddar", name: "ホワイトチェダーチーズ", tag: "Wチェダー", color: "#f7eed2", shape: "cheese-white" },
     half_cheese: { id: "half_cheese", name: "ハーフチーズ", tag: "1/2チーズ", color: "#ffae00", shape: "half-cheese" },
@@ -99,18 +109,20 @@
     mj_chicken: { id: "mj_chicken", name: "MJチキンパティ", tag: "MJチキン", color: "#c97a1e", shape: "patty-square" },
     shrimp_portion: { id: "shrimp_portion", name: "シュリンプポーション", tag: "エビ", color: "#e8842c", shape: "patty" },
     fish_portion: { id: "fish_portion", name: "フィッシュポーション", tag: "FISH", color: "#e09f3e", shape: "patty-square" },
+    gratin_croquette: { id: "gratin_croquette", name: "グラタンコロッケ", tag: "グラコロ", color: "#b8621b", shape: "patty" },
     teriyaki_patty: { id: "teriyaki_patty", name: "てりやきソース付きパティ", tag: "てりやき済", color: "#3b1808", shape: "patty-glazed" }
   };
 
   const PALETTE_ITEMS = [
     "ketchup", "mustard", "tartar", "sweet_lemon", "mustard_pepper", "bigmac_sauce",
     "spicy_sauce", "garlic_pepper", "aburi_soy",
-    "cheese", "white_cheddar", "half_cheese", "onion", "pickles", "slice_lettuce", "shred_lettuce",
+    "egg_sauce", "premium_croquette_sauce", "tomato_bolognese", "cheese_sauce", "onion_gratin",
+    "cheese", "white_cheddar", "half_cheese", "onion", "pickles", "slice_lettuce", "shred_lettuce", "slice_cabbage",
     "bacon", "canadian_bacon", "egg", "sausage_patty", "beef_10_1", "beef_6_1",
-    "pork_patty", "chicken_patty", "mj_chicken", "shrimp_portion", "fish_portion"
+    "pork_patty", "chicken_patty", "mj_chicken", "shrimp_portion", "fish_portion", "gratin_croquette"
   ];
 
-  const DEFAULT_RECIPES = [
+  const RECIPES = [
     {
       id: "bf_sausage",
       shift: "morning",
@@ -223,6 +235,59 @@
         { type: "place", item: "half_cheese", target: "heel", label: "ヒールにハーフチーズ1枚" },
         { type: "place", item: "fish_portion", target: "crown", label: "フィッシュポーション1枚" },
         { type: "close", source: "heel", target: "crown", label: "チーズ付きヒールをのせる" }
+      ]
+    },
+    {
+      id: "bf_gracoro",
+      shift: "morning",
+      name: "グラコロ",
+      kvs: "グラコロ",
+      bun: "gracoro",
+      heat: "steam",
+      wrap: "wrap_gracoro",
+      targetTime: 16,
+      steps: [
+        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "コロッケの端にプレミアムコロッケソース4g" },
+        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+      ]
+    },
+    {
+      id: "bf_gracoro_bolognese",
+      shift: "morning",
+      name: "コク旨ボロネーゼグラコロ",
+      kvs: "ボロネゼグラコロ",
+      bun: "gracoro",
+      heat: "steam",
+      wrap: "wrap_gracoro_bolognese",
+      targetTime: 18,
+      steps: [
+        { type: "place", item: "tomato_bolognese", target: "crown", label: "クラウンにトマトボロネーゼフィリングすりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "コロッケの端にプレミアムコロッケソース4g" },
+        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+      ]
+    },
+    {
+      id: "bf_gracoro_onion",
+      shift: "morning",
+      name: "とろ〜りオニオングラタン風グラコロ",
+      kvs: "オニオングラコロ",
+      bun: "gracoro",
+      heat: "steam",
+      wrap: "wrap_gracoro_onion",
+      targetTime: 18,
+      steps: [
+        { type: "place", item: "cheese_sauce", target: "crown", label: "クラウンにチーズソース1ショット" },
+        { type: "place", item: "onion_gratin", target: "crown", label: "クラウンにオニオングラタンフィリングすりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
+        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
       ]
     },
     {
@@ -525,6 +590,59 @@
       ]
     },
     {
+      id: "day_gracoro",
+      shift: "day",
+      name: "グラコロ",
+      kvs: "グラコロ",
+      bun: "gracoro",
+      heat: "steam",
+      wrap: "wrap_gracoro",
+      targetTime: 16,
+      steps: [
+        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "コロッケの端にプレミアムコロッケソース4g" },
+        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+      ]
+    },
+    {
+      id: "day_gracoro_bolognese",
+      shift: "day",
+      name: "コク旨ボロネーゼグラコロ",
+      kvs: "ボロネゼグラコロ",
+      bun: "gracoro",
+      heat: "steam",
+      wrap: "wrap_gracoro_bolognese",
+      targetTime: 18,
+      steps: [
+        { type: "place", item: "tomato_bolognese", target: "crown", label: "クラウンにトマトボロネーゼフィリングすりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "コロッケの端にプレミアムコロッケソース4g" },
+        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+      ]
+    },
+    {
+      id: "day_gracoro_onion",
+      shift: "day",
+      name: "とろ〜りオニオングラタン風グラコロ",
+      kvs: "オニオングラコロ",
+      bun: "gracoro",
+      heat: "steam",
+      wrap: "wrap_gracoro_onion",
+      targetTime: 18,
+      steps: [
+        { type: "place", item: "cheese_sauce", target: "crown", label: "クラウンにチーズソース1ショット" },
+        { type: "place", item: "onion_gratin", target: "crown", label: "クラウンにオニオングラタンフィリングすりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
+        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+      ]
+    },
+    {
       id: "day_samurai_egg",
       shift: "day",
       name: "炙り醤油風 たまごベーコン肉厚ビーフ",
@@ -560,56 +678,14 @@
         { type: "place", item: "beef_6_1", target: "crown", label: "6:1パティ2枚" },
         { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
       ]
-    },
-    {
-      id: "day_chichi_dabuchi",
-      shift: "day",
-      name: "チーチーダブチ",
-      kvs: "チーズダブチ",
-      bun: "regular",
-      heat: "toast",
-      wrap: "wrap_made_for_you",
-      targetTime: 19,
-      steps: [
-        { type: "place", item: "mustard", target: "crown", label: "クラウンにマスタード1ショット" },
-        { type: "place", item: "ketchup", target: "crown", label: "ケチャップ1ショット" },
-        { type: "place", item: "onion", target: "crown", label: "オニオン3.5g" },
-        { type: "place", item: "pickles", target: "crown", label: "ピクルス2枚" },
-        { type: "place", item: "cheese", target: "crown", label: "スライスチーズ2枚" },
-        { type: "place", item: "white_cheddar", target: "crown", label: "ホワイトチェダーチーズ2枚" },
-        { type: "place", item: "beef_10_1", target: "crown", label: "10:1パティ2枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
-      ]
-    },
-    {
-      id: "day_chichi_teriyaki",
-      shift: "day",
-      name: "チーチーてりやき",
-      kvs: "チーチーてりやき",
-      bun: "sesame",
-      heat: "steam",
-      wrap: "wrap_made_for_you",
-      targetTime: 20,
-      steps: [
-        { type: "place", item: "sweet_lemon", target: "crown", label: "クラウンにMスイートレモンソース1ショット" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "place", item: "cheese", target: "crown", label: "スライスチーズ1枚" },
-        { type: "place", item: "white_cheddar", target: "crown", label: "ホワイトチェダーチーズ1枚" },
-        { type: "dip_teriyaki", item: "pork_patty", label: "ポークパティを選択し、てりやきソースにつける" },
-        { type: "pick_teriyaki", label: "てりやきソースを再タップして選択状態にする" },
-        { type: "place", item: "teriyaki_patty", target: "crown", label: "てりやきソース付きパティをのせる" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
-      ]
     }
   ];
 
-  let recipes = loadRecipes();
   let roster = loadLocalRoster();
   let currentUser = null;
   let stats = createEmptyStats();
   let currentShift = "morning";
   let assistEnabled = true;
-  let adminReturnView = "view-home";
 
   let session = {
     mode: "single",
@@ -633,7 +709,6 @@
 
   async function init() {
     bindEvents();
-    populateAdminSelects();
     await syncRosterFromCloud();
 
     const savedUser = localStorage.getItem(STORAGE_KEY_CURRENT_USER);
@@ -690,43 +765,6 @@
       console.warn("名簿同期スキップ(キャッシュ使用):", err);
     }
     return false;
-  }
-
-  async function pushRosterToCloud(newList) {
-    if (!GAS_WEBAPP_URL) return false;
-    try {
-      const res = await fetch(GAS_WEBAPP_URL, {
-        method: "POST",
-        redirect: "follow",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify({
-          action: "updateRoster",
-          password: ADMIN_PASS,
-          roster: newList
-        })
-      });
-      const data = await res.json();
-      if (data && data.status === "success") {
-        return true;
-      }
-    } catch (err) {
-      console.error("クラウド名簿更新エラー:", err);
-    }
-    return false;
-  }
-
-  function loadRecipes() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_RECIPES);
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return JSON.parse(JSON.stringify(DEFAULT_RECIPES));
-  }
-
-  function saveRecipes() {
-    localStorage.setItem(STORAGE_KEY_RECIPES, JSON.stringify(recipes));
   }
 
   function loadUserStats(userName) {
@@ -787,7 +825,7 @@
 
   function renderHome() {
     const listEl = document.getElementById("menu-list");
-    const filtered = recipes.filter(r => r.shift === currentShift);
+    const filtered = RECIPES.filter(r => r.shift === currentShift);
     document.getElementById("list-category-title").textContent =
       currentShift === "morning" ? "朝トレ 商品一覧 (BF)" : "クルトレ 商品一覧 (DAY)";
 
@@ -844,7 +882,7 @@
   }
 
   function startTimeAttack() {
-    const pool = recipes.filter(r => r.shift === currentShift);
+    const pool = RECIPES.filter(r => r.shift === currentShift);
     if (pool.length === 0) return;
     const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
     session.mode = "timeattack";
@@ -858,7 +896,7 @@
       alert("ゲストプレイ中は苦手記録が保存されないため、氏名でログインすると利用できます。");
       return;
     }
-    const weakRecipes = recipes.filter(r => (stats.missHistory[r.id] || 0) > 0);
+    const weakRecipes = RECIPES.filter(r => (stats.missHistory[r.id] || 0) > 0);
     if (weakRecipes.length === 0) {
       alert("現在ミス記録のある苦手メニューはありません。素晴らしい！");
       return;
@@ -962,9 +1000,15 @@
 
   function getWrapCandidates(recipe) {
     const all = Object.values(WRAP_TYPES);
-    const morningIds = ["wrap_muffin", "wrap_mega", "wrap_chicken_mf", "wrap_bacon_egg", "wrap_griddle", "box_fof"];
+    const morningIds = [
+      "wrap_muffin", "wrap_mega", "wrap_chicken_mf", "wrap_bacon_egg", "wrap_griddle",
+      "box_fof", "wrap_gracoro", "wrap_gracoro_bolognese", "wrap_gracoro_onion"
+    ];
     if (recipe.shift === "morning") {
-      return all.filter(w => morningIds.includes(w.id));
+      const pool = all.filter(w => morningIds.includes(w.id));
+      const correct = pool.find(w => w.id === recipe.wrap);
+      const others = pool.filter(w => w.id !== recipe.wrap).sort(() => Math.random() - 0.5).slice(0, 5);
+      return [correct, ...others].filter(Boolean).sort((a, b) => a.id.localeCompare(b.id));
     }
     const dayPool = all.filter(w => !["wrap_muffin", "wrap_mega", "wrap_chicken_mf", "wrap_bacon_egg", "wrap_griddle"].includes(w.id));
     const correct = dayPool.find(w => w.id === recipe.wrap);
@@ -998,7 +1042,7 @@
         <path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="#d99232"/>
       </svg>`;
     }
-    const col = bunId === "muffin" ? "#d9b37c" : bunId === "griddle" ? "#c67d22" : "#e39b38";
+    const col = bunId === "muffin" ? "#d9b37c" : bunId === "griddle" ? "#c67d22" : bunId === "gracoro" ? "#ebb25c" : "#e39b38";
     return `<svg width="70" height="60" viewBox="0 0 70 60">
       <path d="M12 26 C12 10, 58 10, 58 26 Z" fill="${col}"/>
       <path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="${col}"/>
@@ -1050,7 +1094,7 @@
   }
 
   function getActivePaletteItemsForShift(shift) {
-    const shiftRecipes = recipes.filter(r => r.shift === shift);
+    const shiftRecipes = RECIPES.filter(r => r.shift === shift);
     const usedIds = new Set();
     let usesTeriyaki = false;
 
@@ -1108,6 +1152,14 @@
           <circle cx="23" cy="14" r="4.5" fill="${ing.color}"/>
           <circle cx="18" cy="23" r="4.5" fill="${ing.color}"/>
         </svg>`;
+      case "ring-dark":
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="11" fill="none" stroke="${ing.color}" stroke-width="4.5"/>
+        </svg>`;
+      case "sauce-filling":
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
+          <circle cx="18" cy="18" r="11" fill="${ing.color}" stroke="#2b1407" stroke-width="1.5"/>
+        </svg>`;
       case "sauce-white":
         return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
           <circle cx="18" cy="18" r="12" fill="${ing.color}" stroke="#d8d0b8" stroke-width="1.5"/>
@@ -1127,6 +1179,13 @@
       case "lettuce":
         return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
           <path d="M8 18 Q12 8 20 10 Q28 12 28 20 Q24 28 15 27 Q7 25 8 18 Z" fill="${ing.color}" stroke="#468c1d" stroke-width="1.5"/>
+        </svg>`;
+      case "cabbage":
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
+          <line x1="9" y1="12" x2="25" y2="10" stroke="#7fb344" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="8" y1="18" x2="28" y2="17" stroke="#b5e079" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="11" y1="24" x2="26" y2="22" stroke="#8ec252" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="14" y1="10" x2="22" y2="26" stroke="#d4f0a8" stroke-width="2" stroke-linecap="round"/>
         </svg>`;
       case "cheese":
         return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
@@ -1480,172 +1539,7 @@
     document.getElementById("modal-recipe").classList.add("active");
   }
 
-  function populateAdminSelects() {
-    const bunSel = document.getElementById("edit-bun");
-    bunSel.innerHTML = Object.values(BUN_TYPES)
-      .map(b => `<option value="${b.id}">${b.name}</option>`).join("");
-
-    const wrapSel = document.getElementById("edit-wrap");
-    wrapSel.innerHTML = Object.values(WRAP_TYPES)
-      .map(w => `<option value="${w.id}">${w.name}</option>`).join("");
-  }
-
-  function renderAdminRoster() {
-    document.getElementById("roster-count").textContent = roster.length;
-    document.getElementById("textarea-roster").value = roster.join("\n");
-  }
-
-  function renderAdminList() {
-    renderAdminRoster();
-    const listEl = document.getElementById("admin-menu-list");
-    listEl.innerHTML = "";
-    recipes.forEach(recipe => {
-      const item = document.createElement("div");
-      item.className = "admin-item";
-      item.innerHTML = `
-        <div class="admin-item-info">
-          <strong>[${recipe.shift === "morning" ? "朝" : "昼"}] ${recipe.name}</strong>
-          <span>KVS: ${recipe.kvs} / 工程数: ${recipe.steps.length}</span>
-        </div>
-        <div class="admin-item-btns">
-          <button class="btn-admin-action btn-edit">編集</button>
-          <button class="btn-admin-action danger btn-delete">削除</button>
-        </div>
-      `;
-      item.querySelector(".btn-edit").addEventListener("click", () => openEditModal(recipe));
-      item.querySelector(".btn-delete").addEventListener("click", () => {
-        if (confirm(`「${recipe.name}」を削除しますか？`)) {
-          recipes = recipes.filter(r => r.id !== recipe.id);
-          saveRecipes();
-          renderAdminList();
-        }
-      });
-      listEl.appendChild(item);
-    });
-  }
-
-  function openEditModal(recipe = null) {
-    const isNew = !recipe;
-    document.getElementById("edit-modal-title").textContent = isNew ? "新規メニュー追加" : "メニュー編集";
-    document.getElementById("edit-id").value = isNew ? "" : recipe.id;
-    document.getElementById("edit-name").value = isNew ? "" : recipe.name;
-    document.getElementById("edit-kvs").value = isNew ? "" : recipe.kvs;
-    document.getElementById("edit-shift").value = isNew ? currentShift : recipe.shift;
-    document.getElementById("edit-bun").value = isNew ? "muffin" : recipe.bun;
-    document.getElementById("edit-heat").value = isNew ? "toast" : recipe.heat;
-    document.getElementById("edit-wrap").value = isNew ? "wrap_muffin" : recipe.wrap;
-    document.getElementById("edit-target-time").value = isNew ? 15 : recipe.targetTime;
-
-    const container = document.getElementById("edit-steps-container");
-    container.innerHTML = "";
-    const steps = isNew
-      ? [{ type: "place", item: "cheese", target: "heel", label: "" }, { type: "close", source: "crown", target: "heel", label: "" }]
-      : recipe.steps;
-
-    steps.forEach(step => addStepEditRow(step));
-    document.getElementById("modal-edit-menu").classList.add("active");
-  }
-
-  function addStepEditRow(step = { type: "place", item: "cheese", target: "heel" }) {
-    const container = document.getElementById("edit-steps-container");
-    const row = document.createElement("div");
-    row.className = "step-edit-row";
-
-    const typeOptions = `
-      <option value="place" ${step.type === "place" ? "selected" : ""}>食材を乗せる</option>
-      <option value="close" ${step.type === "close" ? "selected" : ""}>バンズを重ねる</option>
-      <option value="dip_teriyaki" ${step.type === "dip_teriyaki" ? "selected" : ""}>てりやきソースにつける</option>
-      <option value="pick_teriyaki" ${step.type === "pick_teriyaki" ? "selected" : ""}>てりやき済パティを選択</option>
-    `;
-
-    const itemOptions = Object.values(INGREDIENTS)
-      .map(i => `<option value="${i.id}" ${step.item === i.id ? "selected" : ""}>${i.name}</option>`)
-      .join("");
-
-    const slotOptions = `
-      <option value="heel" ${(step.target || step.source) === "heel" ? "selected" : ""}>ヒール</option>
-      <option value="crown" ${(step.target || step.source) === "crown" ? "selected" : ""}>クラウン</option>
-      <option value="club" ${(step.target || step.source) === "club" ? "selected" : ""}>クラブ(中央)</option>
-    `;
-
-    row.innerHTML = `
-      <select class="step-type">${typeOptions}</select>
-      <select class="step-item">${itemOptions}</select>
-      <select class="step-target">${slotOptions}</select>
-      <button type="button" class="btn-del-step">×</button>
-    `;
-
-    row.querySelector(".btn-del-step").addEventListener("click", () => row.remove());
-    container.appendChild(row);
-  }
-
-  function handleSaveMenu(e) {
-    e.preventDefault();
-    const id = document.getElementById("edit-id").value || "custom_" + Date.now();
-    const name = document.getElementById("edit-name").value.trim();
-    const kvs = document.getElementById("edit-kvs").value.trim();
-    const shift = document.getElementById("edit-shift").value;
-    const bun = document.getElementById("edit-bun").value;
-    const heat = document.getElementById("edit-heat").value;
-    const wrap = document.getElementById("edit-wrap").value;
-    const targetTime = Number(document.getElementById("edit-target-time").value) || 15;
-
-    const rows = document.querySelectorAll("#edit-steps-container .step-edit-row");
-    const steps = [];
-    rows.forEach(row => {
-      const type = row.querySelector(".step-type").value;
-      const item = row.querySelector(".step-item").value;
-      const target = row.querySelector(".step-target").value;
-
-      if (type === "place") {
-        steps.push({
-          type: "place",
-          item,
-          target,
-          label: `${getSlotJapaneseName(target)}に${INGREDIENTS[item].name}`
-        });
-      } else if (type === "close") {
-        const opposite = target === "heel" ? "crown" : "heel";
-        steps.push({
-          type: "close",
-          source: target,
-          target: opposite,
-          label: `${getSlotJapaneseName(target)}をのせる`
-        });
-      } else if (type === "dip_teriyaki") {
-        steps.push({
-          type: "dip_teriyaki",
-          item,
-          label: `${INGREDIENTS[item].name}をてりやきソースにつける`
-        });
-      } else if (type === "pick_teriyaki") {
-        steps.push({
-          type: "pick_teriyaki",
-          label: "てりやきソースを再タップして選択状態にする"
-        });
-      }
-    });
-
-    if (steps.length === 0) {
-      alert("少なくとも1つ以上の工程を追加してください。");
-      return;
-    }
-
-    const newRecipe = { id, shift, name, kvs, bun, heat, wrap, targetTime, steps };
-    const idx = recipes.findIndex(r => r.id === id);
-    if (idx >= 0) {
-      recipes[idx] = newRecipe;
-    } else {
-      recipes.push(newRecipe);
-    }
-
-    saveRecipes();
-    document.getElementById("modal-edit-menu").classList.remove("active");
-    renderAdminList();
-  }
-
-  function openAdminAuthModal(fromView) {
-    adminReturnView = fromView;
+  function openAdminAuthModal() {
     document.getElementById("admin-password-input").value = "";
     document.getElementById("admin-auth-error").textContent = "";
     document.getElementById("modal-admin-auth").classList.add("active");
@@ -1679,8 +1573,8 @@
     document.getElementById("btn-guest-login").addEventListener("click", loginAsGuest);
     document.getElementById("btn-logout").addEventListener("click", logout);
 
-    document.getElementById("btn-open-admin-login").addEventListener("click", () => openAdminAuthModal("view-login"));
-    document.getElementById("btn-open-admin").addEventListener("click", () => openAdminAuthModal("view-home"));
+    document.getElementById("btn-open-admin-login").addEventListener("click", openAdminAuthModal);
+    document.getElementById("btn-open-admin").addEventListener("click", openAdminAuthModal);
 
     document.querySelectorAll(".mode-tab").forEach(tab => {
       tab.addEventListener("click", () => {
@@ -1728,135 +1622,13 @@
       });
     });
 
-    document.getElementById("btn-admin-login").addEventListener("click", async () => {
+    document.getElementById("btn-admin-login").addEventListener("click", () => {
       const pw = document.getElementById("admin-password-input").value;
       if (pw === ADMIN_PASS) {
         document.getElementById("modal-admin-auth").classList.remove("active");
-        await syncRosterFromCloud();
-        renderAdminList();
-        showView("view-admin");
+        window.location.href = ADMIN_SHEET_URL;
       } else {
         document.getElementById("admin-auth-error").textContent = "パスワードが正しくありません。";
-      }
-    });
-
-    document.getElementById("btn-exit-admin").addEventListener("click", () => {
-      if (adminReturnView === "view-home" && currentUser) {
-        renderHome();
-        showView("view-home");
-      } else {
-        showView("view-login");
-      }
-    });
-
-    document.getElementById("btn-roster-add").addEventListener("click", async () => {
-      const input = document.getElementById("input-roster-add");
-      const addBtn = document.getElementById("btn-roster-add");
-      const newName = input.value.trim();
-      if (!newName) return;
-      if (findMatchingRosterName(newName)) {
-        alert("すでに名簿に登録されている氏名です。");
-        return;
-      }
-      const nextRoster = [...roster, newName];
-      addBtn.disabled = true;
-      addBtn.textContent = "同期中...";
-      const ok = await pushRosterToCloud(nextRoster);
-      addBtn.disabled = false;
-      addBtn.textContent = "追加";
-
-      roster = nextRoster;
-      saveLocalRoster();
-      input.value = "";
-      renderAdminRoster();
-
-      if (ok) {
-        alert(`「${newName}」を名簿に追加し、全端末へ共有しました。`);
-      } else {
-        alert(`「${newName}」をこの端末に保存しましたが、スプレッドシートへの同期に失敗しました。通信環境を確認して「名簿を保存する」を再度押してください。`);
-      }
-    });
-
-    document.getElementById("btn-roster-save").addEventListener("click", async () => {
-      const saveBtn = document.getElementById("btn-roster-save");
-      const lines = document.getElementById("textarea-roster").value
-        .split(/\r?\n/)
-        .map(line => line.trim())
-        .filter(line => line.length > 0);
-      if (lines.length === 0) {
-        alert("名簿を0名にすることはできません。");
-        return;
-      }
-      const nextRoster = Array.from(new Set(lines));
-      saveBtn.disabled = true;
-      saveBtn.textContent = "スプレッドシートへ保存中...";
-      const ok = await pushRosterToCloud(nextRoster);
-      saveBtn.disabled = false;
-      saveBtn.textContent = "名簿を保存する";
-
-      roster = nextRoster;
-      saveLocalRoster();
-      renderAdminRoster();
-
-      if (ok) {
-        alert(`名簿を保存し、全端末へ共有しました（全${roster.length}名）。`);
-      } else {
-        alert("この端末には保存しましたが、スプレッドシートへの同期に失敗しました。GASの再デプロイ設定を確認してください。");
-      }
-    });
-
-    document.getElementById("btn-roster-reset").addEventListener("click", async () => {
-      if (confirm("登録名簿を初期状態（113名）に戻し、全端末に反映しますか？")) {
-        const nextRoster = [...DEFAULT_ROSTER];
-        const ok = await pushRosterToCloud(nextRoster);
-        roster = nextRoster;
-        saveLocalRoster();
-        renderAdminRoster();
-        if (ok) {
-          alert("初期名簿に戻し、全端末へ共有しました。");
-        }
-      }
-    });
-
-    document.getElementById("btn-admin-new").addEventListener("click", () => openEditModal(null));
-    document.getElementById("btn-add-step").addEventListener("click", () => addStepEditRow());
-    document.getElementById("form-edit-menu").addEventListener("submit", handleSaveMenu);
-
-    document.getElementById("btn-admin-export").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(recipes, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "kitchen_recipes.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("input-admin-import").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        try {
-          const imported = JSON.parse(ev.target.result);
-          if (Array.isArray(imported)) {
-            recipes = imported;
-            saveRecipes();
-            renderAdminList();
-            alert("レシピデータを読み込みました。");
-          }
-        } catch (err) {
-          alert("JSONファイルの形式が正しくありません。");
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("btn-admin-reset").addEventListener("click", () => {
-      if (confirm("すべてのレシピを初期状態に戻しますか？")) {
-        recipes = JSON.parse(JSON.stringify(DEFAULT_RECIPES));
-        saveRecipes();
-        renderAdminList();
       }
     });
   }

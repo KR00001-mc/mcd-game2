@@ -28,7 +28,7 @@
           <p class="guest-note">※ゲストプレイでは端末内に個人の練習記録は保存されません。</p>
 
           <div class="login-admin-footer">
-            <button type="button" id="btn-open-admin-login" class="btn-text-link">管理者メニュー（名簿・レシピ編集）</button>
+            <button type="button" id="btn-open-admin-login" class="btn-text-link">管理者メニュー</button>
           </div>
         </div>
       </div>
@@ -41,7 +41,7 @@
             <span class="user-badge" id="current-user-label">ゲスト</span>
             <button id="btn-logout" class="btn-logout">ログアウト</button>
           </div>
-          <button id="btn-open-admin" class="btn-icon-text" aria-label="管理者モード">管理</button>
+          <button id="btn-open-admin" class="btn-icon-text" aria-label="管理者メニュー">管理者メニュー</button>
         </div>
         <h1 class="app-title">KITCHEN<br>TRAINING</h1>
 
@@ -65,7 +65,7 @@
 
         <div class="section-header">
           <h2 id="list-category-title">朝トレ 商品一覧</h2>
-          <span class="stats-pill" id="stats-summary">クリア: 0 / 10</span>
+          <span class="stats-pill" id="stats-summary">クリア: 0 / 13</span>
         </div>
 
         <div id="menu-list" class="menu-grid"></div>
@@ -135,47 +135,6 @@
       </div>
     </section>
 
-    <section id="view-admin" class="view">
-      <header class="admin-header">
-        <button id="btn-exit-admin" class="btn-back">戻る</button>
-        <h2>管理者メニュー</h2>
-        <button id="btn-admin-new" class="btn-primary-sm">+ 新規メニュー</button>
-      </header>
-
-      <main class="admin-content">
-        <div class="admin-panel-box">
-          <div class="admin-panel-header">
-            <h3>登録名簿の管理（現在 <span id="roster-count">0</span> 名）</h3>
-            <button id="btn-roster-reset" class="btn-admin-action danger">初期名簿に戻す</button>
-          </div>
-          <p class="admin-panel-desc">1行に1名ずつ入力してください。空白行は自動で除外されます。</p>
-          <div class="roster-quick-add">
-            <input type="text" id="input-roster-add" class="form-input" placeholder="追加する氏名を入力">
-            <button type="button" id="btn-roster-add" class="btn-admin-action">追加</button>
-          </div>
-          <textarea id="textarea-roster" class="form-textarea" rows="8"></textarea>
-          <div class="admin-panel-actions">
-            <button type="button" id="btn-roster-save" class="btn-modal primary">名簿を保存する</button>
-          </div>
-        </div>
-
-        <div class="admin-panel-box">
-          <div class="admin-panel-header">
-            <h3>メニュー・レシピの管理</h3>
-          </div>
-          <div class="admin-tools">
-            <button id="btn-admin-export" class="btn-admin-action">JSON書き出し</button>
-            <label class="btn-admin-action file-label">
-              JSON読み込み
-              <input type="file" id="input-admin-import" accept=".json" hidden>
-            </label>
-            <button id="btn-admin-reset" class="btn-admin-action danger">初期レシピに戻す</button>
-          </div>
-          <div id="admin-menu-list" class="admin-menu-list"></div>
-        </div>
-      </main>
-    </section>
-
     <div class="modal" id="modal-recipe">
       <div class="modal-card">
         <div class="modal-header">
@@ -215,73 +174,13 @@
     <div class="modal" id="modal-admin-auth">
       <div class="modal-card">
         <div class="modal-header">
-          <h3>管理者ログイン</h3>
+          <h3>管理者メニュー</h3>
           <button class="btn-close-modal" data-close="modal-admin-auth">閉じる</button>
         </div>
-        <p class="modal-desc">名簿やレシピの編集を行うには管理者パスワードを入力してください。</p>
+        <p class="modal-desc">管理用スプレッドシートを開くにはパスワードを入力してください。</p>
         <input type="password" id="admin-password-input" class="form-input" placeholder="パスワードを入力">
         <p id="admin-auth-error" class="error-text"></p>
-        <button id="btn-admin-login" class="btn-modal primary full">ログイン</button>
-      </div>
-    </div>
-
-    <div class="modal" id="modal-edit-menu">
-      <div class="modal-card modal-large">
-        <div class="modal-header">
-          <h3 id="edit-modal-title">メニュー編集</h3>
-          <button class="btn-close-modal" data-close="modal-edit-menu">キャンセル</button>
-        </div>
-        <form id="form-edit-menu" class="edit-form">
-          <input type="hidden" id="edit-id">
-          <div class="form-row">
-            <label>商品名</label>
-            <input type="text" id="edit-name" class="form-input" required>
-          </div>
-          <div class="form-row-2col">
-            <div class="form-row">
-              <label>KVS略称</label>
-              <input type="text" id="edit-kvs" class="form-input" required>
-            </div>
-            <div class="form-row">
-              <label>時間帯</label>
-              <select id="edit-shift" class="form-input">
-                <option value="morning">朝トレ (BF)</option>
-                <option value="day">クルトレ (DAY)</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-row-3col">
-            <div class="form-row">
-              <label>バンズ</label>
-              <select id="edit-bun" class="form-input"></select>
-            </div>
-            <div class="form-row">
-              <label>温め方</label>
-              <select id="edit-heat" class="form-input">
-                <option value="toast">焼成する</option>
-                <option value="steam">蒸す</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label>包装ラップ</label>
-              <select id="edit-wrap" class="form-input"></select>
-            </div>
-          </div>
-          <div class="form-row">
-            <label>目標タイム (秒)</label>
-            <input type="number" id="edit-target-time" class="form-input" value="15" min="5" max="60">
-          </div>
-
-          <div class="form-row">
-            <div class="steps-editor-header">
-              <label>組み立て手順 (上から順番)</label>
-              <button type="button" id="btn-add-step" class="btn-sm">+ 工程追加</button>
-            </div>
-            <div id="edit-steps-container" class="edit-steps-container"></div>
-          </div>
-
-          <button type="submit" class="btn-modal primary full">保存する</button>
-        </form>
+        <button id="btn-admin-login" class="btn-modal primary full">開く</button>
       </div>
     </div>
   </div>
