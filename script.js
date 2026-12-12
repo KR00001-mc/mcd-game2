@@ -133,9 +133,9 @@
       wrap: "wrap_muffin",
       targetTime: 12,
       steps: [
-        { type: "place", item: "cheese", target: "heel", label: "ヒールにチーズ1枚" },
-        { type: "place", item: "sausage_patty", target: "heel", label: "ヒールにソーセージパティ1枚" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール] スライスチーズ 1枚" },
+        { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール] ソーセージパティ 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -148,10 +148,10 @@
       wrap: "wrap_muffin",
       targetTime: 14,
       steps: [
-        { type: "place", item: "cheese", target: "heel", label: "ヒールにチーズ1枚" },
-        { type: "place", item: "egg", target: "heel", label: "ヒールにエッグ1個" },
-        { type: "place", item: "canadian_bacon", target: "heel", label: "ヒールにカナディアンベーコン1枚" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール] スライスチーズ 1枚" },
+        { type: "place", item: "egg", target: "heel", label: "[ヒール] ラウンドエッグ 1個" },
+        { type: "place", item: "canadian_bacon", target: "heel", label: "[ヒール] カナディアンベーコン 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -164,10 +164,10 @@
       wrap: "wrap_muffin",
       targetTime: 14,
       steps: [
-        { type: "place", item: "cheese", target: "heel", label: "ヒールにチーズ1枚" },
-        { type: "place", item: "sausage_patty", target: "heel", label: "ヒールにソーセージ1枚" },
-        { type: "place", item: "egg", target: "heel", label: "ヒールにエッグ1個" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール] スライスチーズ 1枚" },
+        { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール] ソーセージパティ 1枚" },
+        { type: "place", item: "egg", target: "heel", label: "[ヒール] ラウンドエッグ 1個" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -180,13 +180,13 @@
       wrap: "wrap_mega",
       targetTime: 18,
       steps: [
-        { type: "place", item: "ketchup", target: "crown", label: "クラウンにケチャップ1ショット" },
-        { type: "place", item: "sausage_patty", target: "heel", label: "ヒールにソーセージパティ1枚目" },
-        { type: "place", item: "cheese", target: "heel", label: "パティの間にチーズ1枚" },
-        { type: "place", item: "sausage_patty", target: "heel", label: "チーズの上にソーセージパティ2枚目" },
-        { type: "place", item: "egg", target: "heel", label: "ソーセージの上にエッグ1個" },
-        { type: "place", item: "bacon", target: "heel", label: "スモークベーコン1枚" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン] ケチャップ 1ショット" },
+        { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール] ソーセージパティ 1枚目" },
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール] スライスチーズ 1枚" },
+        { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール] ソーセージパティ 2枚目" },
+        { type: "place", item: "egg", target: "heel", label: "[ヒール] ラウンドエッグ 1個" },
+        { type: "place", item: "bacon", target: "heel", label: "[ヒール] スモークベーコン 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -199,10 +199,10 @@
       wrap: "wrap_bacon_egg",
       targetTime: 15,
       steps: [
-        { type: "place", item: "bacon", target: "crown", label: "クラウンにスモークベーコン1枚" },
-        { type: "place", item: "cheese", target: "crown", label: "スライスチーズ1枚" },
-        { type: "place", item: "egg", target: "crown", label: "ラウンドエッグ1個" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "bacon", target: "crown", label: "[クラウン] スモークベーコン 1枚" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン] スライスチーズ 1枚" },
+        { type: "place", item: "egg", target: "crown", label: "[クラウン] ラウンドエッグ 1個" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -215,10 +215,10 @@
       wrap: "wrap_chicken_mf",
       targetTime: 14,
       steps: [
-        { type: "place", item: "sweet_lemon", target: "heel", label: "ヒールにMスイートレモンソース1ショット" },
-        { type: "place", item: "slice_lettuce", target: "heel", label: "スライスレタス9g" },
-        { type: "place", item: "chicken_patty", target: "heel", label: "マックチキンパティ1枚" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "sweet_lemon", target: "heel", label: "[ヒール] Mスイートレモンソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "heel", label: "[ヒール] スライスレタス 9g" },
+        { type: "place", item: "chicken_patty", target: "heel", label: "[ヒール] マックチキンパティ 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -231,10 +231,10 @@
       wrap: "box_fof",
       targetTime: 14,
       steps: [
-        { type: "place", item: "tartar", target: "crown", label: "クラウンにタルタルソース1ショット" },
-        { type: "place", item: "half_cheese", target: "heel", label: "ヒールにハーフチーズ1枚" },
-        { type: "place", item: "fish_portion", target: "crown", label: "フィッシュポーション1枚" },
-        { type: "close", source: "heel", target: "crown", label: "チーズ付きヒールをのせる" }
+        { type: "place", item: "tartar", target: "crown", label: "[クラウン] タルタルソース 1ショット" },
+        { type: "place", item: "half_cheese", target: "heel", label: "[ヒール] ハーフチーズ 1枚" },
+        { type: "place", item: "fish_portion", target: "crown", label: "[クラウン] フィッシュポーション 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] チーズ付きヒールをクラウンにのせる" }
       ]
     },
     {
@@ -247,11 +247,11 @@
       wrap: "wrap_gracoro",
       targetTime: 16,
       steps: [
-        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
-        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "コロッケの端にプレミアムコロッケソース4g" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール] グラタンコロッケ 1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール] プレミアムコロッケソース 4g(端)" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -264,12 +264,12 @@
       wrap: "wrap_gracoro_bolognese",
       targetTime: 18,
       steps: [
-        { type: "place", item: "tomato_bolognese", target: "crown", label: "クラウンにトマトボロネーゼフィリングすりきり1杯" },
-        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
-        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "コロッケの端にプレミアムコロッケソース4g" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "tomato_bolognese", target: "crown", label: "[クラウン] トマトボロネーゼフィリング すりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール] グラタンコロッケ 1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール] プレミアムコロッケソース 4g(端)" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -282,12 +282,12 @@
       wrap: "wrap_gracoro_onion",
       targetTime: 18,
       steps: [
-        { type: "place", item: "cheese_sauce", target: "crown", label: "クラウンにチーズソース1ショット" },
-        { type: "place", item: "onion_gratin", target: "crown", label: "クラウンにオニオングラタンフィリングすりきり1杯" },
-        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "cheese_sauce", target: "crown", label: "[クラウン] チーズソース 1ショット" },
+        { type: "place", item: "onion_gratin", target: "crown", label: "[クラウン] オニオングラタンフィリング すりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール] グラタンコロッケ 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -300,8 +300,8 @@
       wrap: "wrap_griddle",
       targetTime: 11,
       steps: [
-        { type: "place", item: "sausage_patty", target: "heel", label: "ヒールにソーセージパティ1枚" },
-        { type: "close", source: "crown", target: "heel", label: "グリドル(クラウン)をのせる" }
+        { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール] ソーセージパティ 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -314,10 +314,10 @@
       wrap: "wrap_griddle",
       targetTime: 14,
       steps: [
-        { type: "place", item: "cheese", target: "heel", label: "ヒールにチーズ1枚" },
-        { type: "place", item: "sausage_patty", target: "heel", label: "ソーセージパティ1枚" },
-        { type: "place", item: "egg", target: "heel", label: "エッグ1個" },
-        { type: "close", source: "crown", target: "heel", label: "グリドル(クラウン)をのせる" }
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール] スライスチーズ 1枚" },
+        { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール] ソーセージパティ 1枚" },
+        { type: "place", item: "egg", target: "heel", label: "[ヒール] ラウンドエッグ 1個" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -330,10 +330,10 @@
       wrap: "wrap_griddle",
       targetTime: 14,
       steps: [
-        { type: "place", item: "cheese", target: "heel", label: "ヒールにチーズ1枚" },
-        { type: "place", item: "bacon", target: "heel", label: "スモークベーコン1枚" },
-        { type: "place", item: "egg", target: "heel", label: "エッグ1個" },
-        { type: "close", source: "crown", target: "heel", label: "グリドル(クラウン)をのせる" }
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール] スライスチーズ 1枚" },
+        { type: "place", item: "bacon", target: "heel", label: "[ヒール] スモークベーコン 1枚" },
+        { type: "place", item: "egg", target: "heel", label: "[ヒール] ラウンドエッグ 1個" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -346,12 +346,12 @@
       wrap: "wrap_hb",
       targetTime: 15,
       steps: [
-        { type: "place", item: "mustard", target: "crown", label: "クラウンにマスタード1ショット" },
-        { type: "place", item: "ketchup", target: "crown", label: "ケチャップ1ショット" },
-        { type: "place", item: "onion", target: "crown", label: "オニオン3.5g" },
-        { type: "place", item: "pickles", target: "crown", label: "ピクルス1枚" },
-        { type: "place", item: "beef_10_1", target: "crown", label: "10:1パティ1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "mustard", target: "crown", label: "[クラウン] マスタード 1ショット" },
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン] ケチャップ 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン] オニオン 3.5g" },
+        { type: "place", item: "pickles", target: "crown", label: "[クラウン] ピクルス 1枚" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン] 10:1パティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -364,13 +364,13 @@
       wrap: "wrap_cb",
       targetTime: 16,
       steps: [
-        { type: "place", item: "mustard", target: "crown", label: "クラウンにマスタード1ショット" },
-        { type: "place", item: "ketchup", target: "crown", label: "ケチャップ1ショット" },
-        { type: "place", item: "onion", target: "crown", label: "オニオン3.5g" },
-        { type: "place", item: "pickles", target: "crown", label: "ピクルス1枚" },
-        { type: "place", item: "cheese", target: "crown", label: "チーズ1枚" },
-        { type: "place", item: "beef_10_1", target: "crown", label: "10:1パティ1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "mustard", target: "crown", label: "[クラウン] マスタード 1ショット" },
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン] ケチャップ 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン] オニオン 3.5g" },
+        { type: "place", item: "pickles", target: "crown", label: "[クラウン] ピクルス 1枚" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン] スライスチーズ 1枚" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン] 10:1パティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -383,15 +383,15 @@
       wrap: "wrap_dcb",
       targetTime: 19,
       steps: [
-        { type: "place", item: "mustard", target: "crown", label: "クラウンにマスタード1ショット" },
-        { type: "place", item: "ketchup", target: "crown", label: "ケチャップ1ショット" },
-        { type: "place", item: "onion", target: "crown", label: "オニオン3.5g" },
-        { type: "place", item: "pickles", target: "crown", label: "ピクルス2枚" },
-        { type: "place", item: "cheese", target: "crown", label: "チーズ1枚目" },
-        { type: "place", item: "beef_10_1", target: "crown", label: "10:1パティ1枚目" },
-        { type: "place", item: "cheese", target: "crown", label: "チーズ2枚目" },
-        { type: "place", item: "beef_10_1", target: "crown", label: "10:1パティ2枚目" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "mustard", target: "crown", label: "[クラウン] マスタード 1ショット" },
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン] ケチャップ 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン] オニオン 3.5g" },
+        { type: "place", item: "pickles", target: "crown", label: "[クラウン] ピクルス 2枚" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン] スライスチーズ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン] 10:1パティ 1枚目" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン] スライスチーズ 2枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン] 10:1パティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -404,14 +404,14 @@
       wrap: "wrap_eguchi",
       targetTime: 18,
       steps: [
-        { type: "place", item: "mustard", target: "crown", label: "クラウンにマスタード1ショット" },
-        { type: "place", item: "ketchup", target: "crown", label: "ケチャップ1ショット" },
-        { type: "place", item: "onion", target: "crown", label: "オニオン3.5g" },
-        { type: "place", item: "pickles", target: "crown", label: "ピクルス1枚" },
-        { type: "place", item: "egg", target: "crown", label: "クラウンにエッグ1個" },
-        { type: "place", item: "cheese", target: "heel", label: "ヒールにチーズ1枚" },
-        { type: "place", item: "beef_10_1", target: "crown", label: "10:1パティ1枚" },
-        { type: "close", source: "heel", target: "crown", label: "チーズ付きヒールをのせる" }
+        { type: "place", item: "mustard", target: "crown", label: "[クラウン] マスタード 1ショット" },
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン] ケチャップ 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン] オニオン 3.5g" },
+        { type: "place", item: "pickles", target: "crown", label: "[クラウン] ピクルス 1枚" },
+        { type: "place", item: "egg", target: "crown", label: "[クラウン] ラウンドエッグ 1個" },
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール] スライスチーズ 1枚" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン] 10:1パティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] チーズ付きヒールをクラウンにのせる" }
       ]
     },
     {
@@ -424,13 +424,13 @@
       wrap: "wrap_blb",
       targetTime: 18,
       steps: [
-        { type: "place", item: "mustard_pepper", target: "crown", label: "クラウンにマスタードペッパー1ショット" },
-        { type: "place", item: "onion", target: "crown", label: "オニオン3.5g" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "place", item: "cheese", target: "crown", label: "チーズ1枚" },
-        { type: "place", item: "bacon", target: "crown", label: "スモークベーコン1枚" },
-        { type: "place", item: "beef_10_1", target: "crown", label: "10:1パティ1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン] マスタードペッパー 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン] オニオン 3.5g" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン] スライスレタス 14g" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン] スライスチーズ 1枚" },
+        { type: "place", item: "bacon", target: "crown", label: "[クラウン] スモークベーコン 1枚" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン] 10:1パティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -443,18 +443,18 @@
       wrap: "box_bigmac",
       targetTime: 24,
       steps: [
-        { type: "place", item: "bigmac_sauce", target: "heel", label: "ヒールにビッグマックソース1ショット" },
-        { type: "place", item: "bigmac_sauce", target: "club", label: "クラブにビッグマックソース1ショット" },
-        { type: "place", item: "onion", target: "heel", label: "ヒールにオニオン3.5g" },
-        { type: "place", item: "onion", target: "club", label: "クラブにオニオン3.5g" },
-        { type: "place", item: "shred_lettuce", target: "heel", label: "ヒールにシュレッドレタス14g" },
-        { type: "place", item: "shred_lettuce", target: "club", label: "クラブにシュレッドレタス14g" },
-        { type: "place", item: "pickles", target: "heel", label: "ヒールにピクルス2枚" },
-        { type: "place", item: "cheese", target: "club", label: "クラブにチーズ1枚" },
-        { type: "place", item: "beef_10_1", target: "heel", label: "ヒールに10:1パティ1枚" },
-        { type: "place", item: "beef_10_1", target: "club", label: "クラブに10:1パティ1枚" },
-        { type: "close", source: "club", target: "heel", label: "クラブ(中央部)を下部(ヒール)にのせる" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンを上にのせる" }
+        { type: "place", item: "bigmac_sauce", target: "heel", label: "[ヒール] ビッグマックソース 1ショット" },
+        { type: "place", item: "bigmac_sauce", target: "club", label: "[クラブ] ビッグマックソース 1ショット" },
+        { type: "place", item: "onion", target: "heel", label: "[ヒール] オニオン 3.5g" },
+        { type: "place", item: "onion", target: "club", label: "[クラブ] オニオン 3.5g" },
+        { type: "place", item: "shred_lettuce", target: "heel", label: "[ヒール] シュレッドレタス 14g" },
+        { type: "place", item: "shred_lettuce", target: "club", label: "[クラブ] シュレッドレタス 14g" },
+        { type: "place", item: "pickles", target: "heel", label: "[ヒール] ピクルス 2枚" },
+        { type: "place", item: "cheese", target: "club", label: "[クラブ] スライスチーズ 1枚" },
+        { type: "place", item: "beef_10_1", target: "heel", label: "[ヒール] 10:1パティ 1枚" },
+        { type: "place", item: "beef_10_1", target: "club", label: "[クラブ] 10:1パティ 1枚" },
+        { type: "close", source: "club", target: "heel", label: "[仕上げ1] クラブ(中央)をヒールにのせる" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ2] クラウンを一番上にのせる" }
       ]
     },
     {
@@ -467,12 +467,12 @@
       wrap: "wrap_tmb",
       targetTime: 18,
       steps: [
-        { type: "place", item: "sweet_lemon", target: "crown", label: "クラウンにMスイートレモンソース1ショット" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "dip_teriyaki", item: "pork_patty", label: "ポークパティを選択し、てりやきソースにつける" },
-        { type: "pick_teriyaki", label: "てりやきソースを再タップして選択状態にする" },
-        { type: "place", item: "teriyaki_patty", target: "crown", label: "てりやきソース付きパティをレタスの上にのせる" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン] Mスイートレモンソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン] スライスレタス 14g" },
+        { type: "dip_teriyaki", item: "pork_patty", label: "[ソース槽] ポークパティを選択し、てりやきソースにつける" },
+        { type: "pick_teriyaki", label: "[ソース槽] てりやきソースを再タップして取り出す" },
+        { type: "place", item: "teriyaki_patty", target: "crown", label: "[クラウン] てりやきソース付きパティをレタスの上にのせる" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -485,10 +485,10 @@
       wrap: "wrap_mcpork",
       targetTime: 15,
       steps: [
-        { type: "place", item: "garlic_pepper", target: "crown", label: "クラウンにガーリックペッパーソース1ショット" },
-        { type: "place", item: "shred_lettuce", target: "crown", label: "シュレッドレタス14g" },
-        { type: "place", item: "pork_patty", target: "crown", label: "てりやきパティ(ポーク)を1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "garlic_pepper", target: "crown", label: "[クラウン] ガーリックペッパーソース 1ショット" },
+        { type: "place", item: "shred_lettuce", target: "crown", label: "[クラウン] シュレッドレタス 14g" },
+        { type: "place", item: "pork_patty", target: "crown", label: "[クラウン] ポークパティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -501,10 +501,10 @@
       wrap: "wrap_mcchicken",
       targetTime: 15,
       steps: [
-        { type: "place", item: "sweet_lemon", target: "crown", label: "クラウンにMスイートレモンソース1ショット" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "place", item: "chicken_patty", target: "crown", label: "マックチキンパティ1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン] Mスイートレモンソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン] スライスレタス 14g" },
+        { type: "place", item: "chicken_patty", target: "crown", label: "[クラウン] マックチキンパティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -517,10 +517,10 @@
       wrap: "wrap_zakuzaku",
       targetTime: 15,
       steps: [
-        { type: "place", item: "mustard_pepper", target: "crown", label: "クラウンにマスタードペッパー1ショット" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "place", item: "mj_chicken", target: "crown", label: "MJチキンパティ1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン] マスタードペッパー 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン] スライスレタス 14g" },
+        { type: "place", item: "mj_chicken", target: "crown", label: "[クラウン] MJチキンパティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -533,10 +533,10 @@
       wrap: "wrap_spicy_zaku",
       targetTime: 15,
       steps: [
-        { type: "place", item: "spicy_sauce", target: "crown", label: "クラウンにスパイシーソース1ショット" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "place", item: "mj_chicken", target: "crown", label: "MJチキンパティ1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "spicy_sauce", target: "crown", label: "[クラウン] スパイシーソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン] スライスレタス 14g" },
+        { type: "place", item: "mj_chicken", target: "crown", label: "[クラウン] MJチキンパティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -549,12 +549,12 @@
       wrap: "wrap_teri_ckn",
       targetTime: 18,
       steps: [
-        { type: "place", item: "sweet_lemon", target: "crown", label: "クラウンにMスイートレモンソース1ショット" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "dip_teriyaki", item: "mj_chicken", label: "MJチキンパティを選択し、てりやきソースにつける" },
-        { type: "pick_teriyaki", label: "てりやきソースを再タップして選択状態にする" },
-        { type: "place", item: "teriyaki_patty", target: "crown", label: "てりやきソース付きパティをのせる" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン] Mスイートレモンソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン] スライスレタス 14g" },
+        { type: "dip_teriyaki", item: "mj_chicken", label: "[ソース槽] MJチキンパティを選択し、てりやきソースにつける" },
+        { type: "pick_teriyaki", label: "[ソース槽] てりやきソースを再タップして取り出す" },
+        { type: "place", item: "teriyaki_patty", target: "crown", label: "[クラウン] てりやきソース付きパティをレタスの上にのせる" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -567,10 +567,10 @@
       wrap: "wrap_ebifile",
       targetTime: 15,
       steps: [
-        { type: "place", item: "mustard_pepper", target: "crown", label: "クラウンにマスタードペッパー1ショット" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "place", item: "shrimp_portion", target: "crown", label: "シュリンプポーション1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン] マスタードペッパー 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン] スライスレタス 14g" },
+        { type: "place", item: "shrimp_portion", target: "crown", label: "[クラウン] シュリンプポーション 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -583,10 +583,10 @@
       wrap: "box_fof",
       targetTime: 14,
       steps: [
-        { type: "place", item: "tartar", target: "crown", label: "クラウンにタルタルソース1ショット" },
-        { type: "place", item: "half_cheese", target: "heel", label: "ヒールにハーフチーズ1枚" },
-        { type: "place", item: "fish_portion", target: "crown", label: "フィッシュポーション1枚" },
-        { type: "close", source: "heel", target: "crown", label: "チーズ付きヒールをのせる" }
+        { type: "place", item: "tartar", target: "crown", label: "[クラウン] タルタルソース 1ショット" },
+        { type: "place", item: "half_cheese", target: "heel", label: "[ヒール] ハーフチーズ 1枚" },
+        { type: "place", item: "fish_portion", target: "crown", label: "[クラウン] フィッシュポーション 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] チーズ付きヒールをクラウンにのせる" }
       ]
     },
     {
@@ -599,11 +599,11 @@
       wrap: "wrap_gracoro",
       targetTime: 16,
       steps: [
-        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
-        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "コロッケの端にプレミアムコロッケソース4g" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール] グラタンコロッケ 1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール] プレミアムコロッケソース 4g(端)" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -616,12 +616,12 @@
       wrap: "wrap_gracoro_bolognese",
       targetTime: 18,
       steps: [
-        { type: "place", item: "tomato_bolognese", target: "crown", label: "クラウンにトマトボロネーゼフィリングすりきり1杯" },
-        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
-        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "コロッケの端にプレミアムコロッケソース4g" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "tomato_bolognese", target: "crown", label: "[クラウン] トマトボロネーゼフィリング すりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール] グラタンコロッケ 1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール] プレミアムコロッケソース 4g(端)" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -634,12 +634,12 @@
       wrap: "wrap_gracoro_onion",
       targetTime: 18,
       steps: [
-        { type: "place", item: "cheese_sauce", target: "crown", label: "クラウンにチーズソース1ショット" },
-        { type: "place", item: "onion_gratin", target: "crown", label: "クラウンにオニオングラタンフィリングすりきり1杯" },
-        { type: "place", item: "egg_sauce", target: "heel", label: "ヒールにタマゴソース1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "スライスキャベツ10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "グラタンコロッケ1枚" },
-        { type: "close", source: "crown", target: "heel", label: "クラウンをのせる" }
+        { type: "place", item: "cheese_sauce", target: "crown", label: "[クラウン] チーズソース 1ショット" },
+        { type: "place", item: "onion_gratin", target: "crown", label: "[クラウン] オニオングラタンフィリング すりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール] グラタンコロッケ 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
     {
@@ -652,14 +652,14 @@
       wrap: "wrap_samurai_egg",
       targetTime: 20,
       steps: [
-        { type: "place", item: "aburi_soy", target: "crown", label: "クラウンに炙り醤油風ソース2ショット" },
-        { type: "place", item: "onion", target: "crown", label: "オニオン3.5g" },
-        { type: "place", item: "slice_lettuce", target: "crown", label: "スライスレタス14g" },
-        { type: "place", item: "white_cheddar", target: "crown", label: "ホワイトチェダーチーズ1枚" },
-        { type: "place", item: "bacon", target: "crown", label: "スモークベーコン1枚" },
-        { type: "place", item: "egg", target: "crown", label: "エッグ1個" },
-        { type: "place", item: "beef_6_1", target: "crown", label: "6:1パティ1枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "aburi_soy", target: "crown", label: "[クラウン] 炙り醤油風ソース 2ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン] オニオン 3.5g" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン] スライスレタス 14g" },
+        { type: "place", item: "white_cheddar", target: "crown", label: "[クラウン] ホワイトチェダーチーズ 1枚" },
+        { type: "place", item: "bacon", target: "crown", label: "[クラウン] スモークベーコン 1枚" },
+        { type: "place", item: "egg", target: "crown", label: "[クラウン] ラウンドエッグ 1個" },
+        { type: "place", item: "beef_6_1", target: "crown", label: "[クラウン] 6:1肉厚ビーフパティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     },
     {
@@ -672,11 +672,11 @@
       wrap: "wrap_samurai_dbl",
       targetTime: 18,
       steps: [
-        { type: "place", item: "aburi_soy", target: "crown", label: "クラウンに炙り醤油風ソース2ショット" },
-        { type: "place", item: "onion", target: "crown", label: "オニオン3.5g" },
-        { type: "place", item: "white_cheddar", target: "crown", label: "スライスチーズ(Wチェダー)2枚" },
-        { type: "place", item: "beef_6_1", target: "crown", label: "6:1パティ2枚" },
-        { type: "close", source: "heel", target: "crown", label: "ヒールをのせる" }
+        { type: "place", item: "aburi_soy", target: "crown", label: "[クラウン] 炙り醤油風ソース 2ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン] オニオン 3.5g" },
+        { type: "place", item: "white_cheddar", target: "crown", label: "[クラウン] ホワイトチェダーチーズ 2枚" },
+        { type: "place", item: "beef_6_1", target: "crown", label: "[クラウン] 6:1肉厚ビーフパティ 2枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒールをクラウンにのせる" }
       ]
     }
   ];
@@ -890,6 +890,29 @@
     showView("view-study");
   }
 
+  function getStepPositionBadge(step) {
+    if (step.type === "close") {
+      return `<span class="pos-pill finish">仕上げ</span>`;
+    }
+    if (step.type === "dip_teriyaki" || step.type === "pick_teriyaki") {
+      return `<span class="pos-pill vat">ソース槽</span>`;
+    }
+    if (step.target === "crown") {
+      return `<span class="pos-pill crown">クラウン</span>`;
+    }
+    if (step.target === "heel") {
+      return `<span class="pos-pill heel">ヒール</span>`;
+    }
+    if (step.target === "club") {
+      return `<span class="pos-pill club">クラブ</span>`;
+    }
+    return "";
+  }
+
+  function stripBracketPrefix(label) {
+    return String(label || "").replace(/^\[[^\]]+\]\s*/, "");
+  }
+
   function renderStudyList() {
     const listEl = document.getElementById("study-list");
     const countEl = document.getElementById("study-check-count");
@@ -928,12 +951,15 @@
         const iconHtml = ing
           ? getIngredientSVG(ing, 22)
           : `<span style="font-size:12px;font-weight:800;color:#555;">●</span>`;
+        const posBadge = getStepPositionBadge(step);
+        const cleanText = stripBracketPrefix(step.label);
 
         return `
           <div class="study-step-row">
             <span class="study-step-num ${isClose ? "close-step" : ""}">${idx + 1}</span>
+            ${posBadge}
             <span class="study-step-icon">${iconHtml}</span>
-            <span class="study-step-text">${step.label}</span>
+            <span class="study-step-text">${cleanText}</span>
           </div>
         `;
       }).join("");
