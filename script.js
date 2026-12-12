@@ -2,7 +2,9 @@
   const STORAGE_KEY_STATS_PREFIX = "mcd_kitchen_stats_user_";
   const STORAGE_KEY_ROSTER = "mcd_kitchen_roster_v2";
   const STORAGE_KEY_CURRENT_USER = "mcd_kitchen_current_user_v1";
+  const STORAGE_KEY_LAST_ACTIVE = "mcd_kitchen_last_active_v1";
   const STORAGE_KEY_STUDY_CHECKS = "mcd_kitchen_study_checks_v1";
+  const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
   const ADMIN_PASS = "197107";
   const ADMIN_SHEET_URL = "https://docs.google.com/spreadsheets/d/1zVrJH6fX9nBimHYlcc_eExBd3yzW4y_lviB2EVcjgLk/edit?gid=0#gid=0";
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxg2QcJS8R1kcuicN3hVX3N9sbokzH90L4FqQchFw3m3kCOL6Hvjb12atGDRv9iM2L8/exec";
@@ -686,6 +688,7 @@
   let stats = createEmptyStats();
   let currentShift = "morning";
   let assistEnabled = true;
+  let idleTimerId = null;
 
   let studyShiftFilter = "morning";
   let studySearchQuery = "";
@@ -714,14 +717,96 @@
 
   async function init() {
     bindEvents();
+    setupIdleMonitor();
     await syncRosterFromCloud();
 
     const savedUser = localStorage.getItem(STORAGE_KEY_CURRENT_USER);
+    const lastActive = Number(localStorage.getItem(STORAGE_KEY_LAST_ACTIVE) || 0);
+    const isExpired = lastActive > 0 && (Date.now() - lastActive >= IDLE_TIMEOUT_MS);
+
     if (savedUser && findMatchingRosterName(savedUser)) {
-      loginAsUser(findMatchingRosterName(savedUser));
+      const matched = findMatchingRosterName(savedUser);
+      if (isExpired) {
+        performAutoLogout(matched, true);
+      } else {
+        loginAsUser(matched, false);
+      }
     } else {
+      localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+      localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
       showView("view-login");
     }
+  }
+
+  function setupIdleMonitor() {
+    const activityEvents = ["touchstart", "mousedown", "keydown", "scroll"];
+    activityEvents.forEach(evt => {
+      window.addEventListener(evt, recordUserActivity, { passive: true });
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && currentUser) {
+        checkIdleExpiration();
+      }
+    });
+
+    setInterval(() => {
+      if (currentUser) {
+        checkIdleExpiration();
+      }
+    }, 15000);
+  }
+
+  function recordUserActivity() {
+    if (!currentUser) return;
+    localStorage.setItem(STORAGE_KEY_LAST_ACTIVE, String(Date.now()));
+    resetIdleTimer();
+  }
+
+  function resetIdleTimer() {
+    if (idleTimerId) clearTimeout(idleTimerId);
+    if (!currentUser) return;
+    idleTimerId = setTimeout(() => {
+      if (currentUser) {
+        performAutoLogout(currentUser, false);
+      }
+    }, IDLE_TIMEOUT_MS);
+  }
+
+  function checkIdleExpiration() {
+    if (!currentUser) return;
+    const lastActive = Number(localStorage.getItem(STORAGE_KEY_LAST_ACTIVE) || 0);
+    if (lastActive > 0 && (Date.now() - lastActive >= IDLE_TIMEOUT_MS)) {
+      performAutoLogout(currentUser, false);
+    }
+  }
+
+  function performAutoLogout(targetUserName, isOnStartup) {
+    if (session.timerId) clearInterval(session.timerId);
+    if (idleTimerId) clearTimeout(idleTimerId);
+
+    const userLabel = targetUserName || "ゲスト";
+    logAuthEvent(userLabel, "ログアウト(20分自動)", isOnStartup ? "前回操作から20分以上経過のため起動時に自動ログアウト" : "20分間操作がなかったため自動ログアウト");
+
+    currentUser = null;
+    stats = createEmptyStats();
+    localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+    localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
+
+    document.querySelectorAll(".modal").forEach(m => m.classList.remove("active"));
+    document.getElementById("login-name-input").value = "";
+    document.getElementById("login-error").textContent = "20分間操作がなかったため自動ログアウトしました。";
+    showView("view-login");
+  }
+
+  function logAuthEvent(userName, modeLabel, detailText) {
+    sendPlayLogToGAS({
+      timestamp: formatTimestamp(new Date()),
+      userName: userName || "ゲスト",
+      mode: modeLabel,
+      resultText: detailText,
+      questions: []
+    });
   }
 
   function createEmptyStats() {
@@ -803,9 +888,16 @@
     localStorage.setItem(STORAGE_KEY_STATS_PREFIX + normalizeName(currentUser), JSON.stringify(stats));
   }
 
-  function loginAsUser(matchedName) {
+  function loginAsUser(matchedName, shouldLog = true) {
     currentUser = matchedName;
     localStorage.setItem(STORAGE_KEY_CURRENT_USER, matchedName);
+    localStorage.setItem(STORAGE_KEY_LAST_ACTIVE, String(Date.now()));
+    resetIdleTimer();
+
+    if (shouldLog) {
+      logAuthEvent(matchedName, "ログイン", "クルーログイン");
+    }
+
     stats = loadUserStats(matchedName);
     updateUserHeader();
     renderHome();
@@ -815,6 +907,11 @@
   function loginAsGuest() {
     currentUser = "ゲスト";
     localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+    localStorage.setItem(STORAGE_KEY_LAST_ACTIVE, String(Date.now()));
+    resetIdleTimer();
+
+    logAuthEvent("ゲスト", "ログイン", "ゲストプレイ開始");
+
     stats = createEmptyStats();
     updateUserHeader();
     renderHome();
@@ -823,9 +920,16 @@
 
   function logout() {
     if (session.timerId) clearInterval(session.timerId);
+    if (idleTimerId) clearTimeout(idleTimerId);
+
+    if (currentUser) {
+      logAuthEvent(currentUser, "ログアウト(手動)", "ログアウトボタンから終了");
+    }
+
     currentUser = null;
     stats = createEmptyStats();
     localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
+    localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
     document.getElementById("login-name-input").value = "";
     document.getElementById("login-error").textContent = "";
     showView("view-login");
@@ -1717,7 +1821,7 @@
 
       if (matched) {
         errorEl.textContent = "";
-        loginAsUser(matched);
+        loginAsUser(matched, true);
       } else {
         errorEl.textContent = "名簿に一致する氏名が見つかりません。漢字やフルネームを確認してください。";
       }
