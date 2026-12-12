@@ -31,13 +31,17 @@ body {
 }
 
 /* ===== ログイン画面 ===== */
+#view-login.active {
+  background-color: #da291c;
+}
+
 .login-container {
   min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px 16px;
-  background: linear-gradient(180deg, #da291c 0%, #b51d12 42%, #f4f5f7 42%);
+  background-color: #da291c;
 }
 
 .login-card {
