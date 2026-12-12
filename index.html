@@ -43,7 +43,14 @@
           </div>
           <button id="btn-open-admin" class="btn-icon-text" aria-label="管理者メニュー">管理者メニュー</button>
         </div>
-        <h1 class="app-title">KITCHEN<br>TRAINING</h1>
+
+        <div class="title-row">
+          <h1 class="app-title">KITCHEN<br>TRAINING</h1>
+          <button id="btn-open-study" class="btn-study-entry">
+            <span class="study-entry-main">学習モード</span>
+            <span class="study-entry-sub">作り方・レシピ一覧</span>
+          </button>
+        </div>
 
         <div class="mode-switch">
           <button class="mode-tab active" data-shift="morning">朝トレ (BF)</button>
@@ -69,6 +76,30 @@
         </div>
 
         <div id="menu-list" class="menu-grid"></div>
+      </main>
+    </section>
+
+    <section id="view-study" class="view">
+      <header class="app-header study-header">
+        <div class="header-top">
+          <button id="btn-study-back" class="btn-back-home">← ホームへ戻る</button>
+          <span class="study-header-badge">作り方・構成一覧</span>
+        </div>
+
+        <div class="mode-switch study-mode-switch">
+          <button class="study-tab active" data-shift="morning">朝トレ (BF)</button>
+          <button class="study-tab" data-shift="day">クルトレ (DAY)</button>
+          <button class="study-tab" data-shift="all">すべて</button>
+        </div>
+
+        <div class="study-filter-bar">
+          <input type="search" id="study-search-input" class="study-search-input" placeholder="商品名・KVS・具材で検索...">
+          <button type="button" id="btn-study-check-only" class="btn-study-filter">要チェックのみ (<span id="study-check-count">0</span>)</button>
+        </div>
+      </header>
+
+      <main class="study-content">
+        <div id="study-list" class="study-grid"></div>
       </main>
     </section>
 

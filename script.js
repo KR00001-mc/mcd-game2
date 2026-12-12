@@ -2,6 +2,7 @@
   const STORAGE_KEY_STATS_PREFIX = "mcd_kitchen_stats_user_";
   const STORAGE_KEY_ROSTER = "mcd_kitchen_roster_v2";
   const STORAGE_KEY_CURRENT_USER = "mcd_kitchen_current_user_v1";
+  const STORAGE_KEY_STUDY_CHECKS = "mcd_kitchen_study_checks_v1";
   const ADMIN_PASS = "197107";
   const ADMIN_SHEET_URL = "https://docs.google.com/spreadsheets/d/1zVrJH6fX9nBimHYlcc_eExBd3yzW4y_lviB2EVcjgLk/edit?gid=0#gid=0";
   const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxg2QcJS8R1kcuicN3hVX3N9sbokzH90L4FqQchFw3m3kCOL6Hvjb12atGDRv9iM2L8/exec";
@@ -686,6 +687,11 @@
   let currentShift = "morning";
   let assistEnabled = true;
 
+  let studyShiftFilter = "morning";
+  let studySearchQuery = "";
+  let studyCheckOnly = false;
+  let studyCheckedIds = loadStudyChecks();
+
   let session = {
     mode: "single",
     queue: [],
@@ -720,6 +726,21 @@
 
   function createEmptyStats() {
     return { bestTimes: {}, missHistory: {}, clears: {} };
+  }
+
+  function loadStudyChecks() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_STUDY_CHECKS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return new Set(parsed);
+      }
+    } catch (e) {}
+    return new Set();
+  }
+
+  function saveStudyChecks() {
+    localStorage.setItem(STORAGE_KEY_STUDY_CHECKS, JSON.stringify([...studyCheckedIds]));
   }
 
   function normalizeName(str) {
@@ -820,6 +841,7 @@
   function showView(viewId) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
     document.getElementById(viewId).classList.add("active");
+    window.scrollTo(0, 0);
   }
 
   function renderHome() {
@@ -855,6 +877,112 @@
       card.querySelector(".btn-start-menu").addEventListener("click", () => {
         startSingleOrder(recipe);
       });
+      listEl.appendChild(card);
+    });
+  }
+
+  function openStudyView() {
+    studyShiftFilter = currentShift;
+    document.querySelectorAll(".study-tab").forEach(t => {
+      t.classList.toggle("active", t.dataset.shift === studyShiftFilter);
+    });
+    renderStudyList();
+    showView("view-study");
+  }
+
+  function renderStudyList() {
+    const listEl = document.getElementById("study-list");
+    const countEl = document.getElementById("study-check-count");
+    countEl.textContent = studyCheckedIds.size;
+
+    const query = normalizeName(studySearchQuery).toLowerCase();
+    const filtered = RECIPES.filter(recipe => {
+      if (studyShiftFilter !== "all" && recipe.shift !== studyShiftFilter) return false;
+      if (studyCheckOnly && !studyCheckedIds.has(recipe.id)) return false;
+      if (!query) return true;
+
+      const haystack = normalizeName(
+        `${recipe.name} ${recipe.kvs} ${BUN_TYPES[recipe.bun]?.name || ""} ${WRAP_TYPES[recipe.wrap]?.name || ""} ${recipe.steps.map(s => s.label).join(" ")}`
+      ).toLowerCase();
+      return haystack.includes(query);
+    });
+
+    listEl.innerHTML = "";
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="study-empty-msg">該当するメニューがありません。</div>`;
+      return;
+    }
+
+    filtered.forEach(recipe => {
+      const isChecked = studyCheckedIds.has(recipe.id);
+      const bunName = BUN_TYPES[recipe.bun]?.name || "";
+      const heatName = HEAT_TYPES[recipe.heat]?.name || "";
+      const wrapName = WRAP_TYPES[recipe.wrap]?.name || "";
+      const shiftTag = recipe.shift === "morning"
+        ? `<span class="study-shift-tag bf">朝トレ</span>`
+        : `<span class="study-shift-tag day">クルトレ</span>`;
+
+      const stepsHtml = recipe.steps.map((step, idx) => {
+        const isClose = step.type === "close";
+        const ing = step.item ? INGREDIENTS[step.item] : null;
+        const iconHtml = ing
+          ? getIngredientSVG(ing, 22)
+          : `<span style="font-size:12px;font-weight:800;color:#555;">●</span>`;
+
+        return `
+          <div class="study-step-row">
+            <span class="study-step-num ${isClose ? "close-step" : ""}">${idx + 1}</span>
+            <span class="study-step-icon">${iconHtml}</span>
+            <span class="study-step-text">${step.label}</span>
+          </div>
+        `;
+      }).join("");
+
+      const card = document.createElement("div");
+      card.className = `study-card ${isChecked ? "checked" : ""}`;
+      card.innerHTML = `
+        <div class="study-card-top">
+          <div class="study-card-title-group">
+            <div class="menu-thumb">${getProductSVG(recipe)}</div>
+            <div>
+              <div class="study-card-name">${shiftTag}${recipe.name}</div>
+              <div class="study-card-kvs">KVS: ${recipe.kvs} / 目標: ${recipe.targetTime}s</div>
+            </div>
+          </div>
+          <button type="button" class="btn-study-check ${isChecked ? "checked" : ""}">
+            ${isChecked ? "★ 要チェック" : "☆ チェック"}
+          </button>
+        </div>
+
+        <div class="study-prep-badges">
+          <span class="study-badge">バンズ: ${bunName}</span>
+          <span class="study-badge heat-${recipe.heat}">温め: ${heatName}</span>
+          <span class="study-badge">包装: ${wrapName}</span>
+        </div>
+
+        <div class="study-steps-box">
+          ${stepsHtml}
+        </div>
+
+        <div class="study-card-footer">
+          <button type="button" class="btn-study-practice">この商品を練習する</button>
+        </div>
+      `;
+
+      card.querySelector(".btn-study-check").addEventListener("click", () => {
+        if (studyCheckedIds.has(recipe.id)) {
+          studyCheckedIds.delete(recipe.id);
+        } else {
+          studyCheckedIds.add(recipe.id);
+        }
+        saveStudyChecks();
+        renderStudyList();
+      });
+
+      card.querySelector(".btn-study-practice").addEventListener("click", () => {
+        startSingleOrder(recipe);
+      });
+
       listEl.appendChild(card);
     });
   }
@@ -1574,6 +1702,32 @@
 
     document.getElementById("btn-open-admin-login").addEventListener("click", openAdminAuthModal);
     document.getElementById("btn-open-admin").addEventListener("click", openAdminAuthModal);
+
+    document.getElementById("btn-open-study").addEventListener("click", openStudyView);
+    document.getElementById("btn-study-back").addEventListener("click", () => {
+      renderHome();
+      showView("view-home");
+    });
+
+    document.querySelectorAll(".study-tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll(".study-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        studyShiftFilter = tab.dataset.shift;
+        renderStudyList();
+      });
+    });
+
+    document.getElementById("study-search-input").addEventListener("input", (e) => {
+      studySearchQuery = e.target.value;
+      renderStudyList();
+    });
+
+    document.getElementById("btn-study-check-only").addEventListener("click", (e) => {
+      studyCheckOnly = !studyCheckOnly;
+      e.currentTarget.classList.toggle("active", studyCheckOnly);
+      renderStudyList();
+    });
 
     document.querySelectorAll(".mode-tab").forEach(tab => {
       tab.addEventListener("click", () => {
