@@ -183,11 +183,11 @@
       targetTime: 18,
       steps: [
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン] ケチャップ 1ショット" },
+        { type: "place", item: "bacon", target: "crown", label: "[クラウン] スモークベーコン 1枚" },
         { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール] ソーセージパティ 1枚目" },
         { type: "place", item: "cheese", target: "heel", label: "[ヒール] スライスチーズ 1枚" },
         { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール] ソーセージパティ 2枚目" },
         { type: "place", item: "egg", target: "heel", label: "[ヒール] ラウンドエッグ 1個" },
-        { type: "place", item: "bacon", target: "heel", label: "[ヒール] スモークベーコン 1枚" },
         { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウンをヒールにのせる" }
       ]
     },
@@ -197,7 +197,7 @@
       name: "ベーコンエッグマックサンド",
       kvs: "ベーコンエッグ",
       bun: "regular",
-      heat: "toast",
+      heat: "steam",
       wrap: "wrap_bacon_egg",
       targetTime: 15,
       steps: [
@@ -716,6 +716,7 @@
   };
 
   async function init() {
+    ensureWeaknessModal();
     bindEvents();
     setupIdleMonitor();
     await syncRosterFromCloud();
@@ -736,6 +737,26 @@
       localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
       showView("view-login");
     }
+  }
+
+  function ensureWeaknessModal() {
+    if (document.getElementById("modal-weakness")) return;
+    const modal = document.createElement("div");
+    modal.id = "modal-weakness";
+    modal.className = "modal";
+    modal.innerHTML = `
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>苦手克服メニュー一覧</h3>
+          <button type="button" class="btn-close-modal" data-close="modal-weakness">閉じる</button>
+        </div>
+        <div class="weakness-top-actions">
+          <button type="button" id="btn-weakness-random" class="btn-weakness-random">ランダムに練習</button>
+        </div>
+        <div id="weakness-list" class="weakness-list"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
   }
 
   function setupIdleMonitor() {
@@ -1049,6 +1070,10 @@
         ? `<span class="study-shift-tag bf">朝トレ</span>`
         : `<span class="study-shift-tag day">クルトレ</span>`;
 
+      const heatBadgeHtml = (recipe.shift === "morning" && recipe.bun === "muffin")
+        ? `<span class="study-badge">温め: ストック使用</span>`
+        : `<span class="study-badge heat-${recipe.heat}">温め: ${heatName}</span>`;
+
       const stepsHtml = recipe.steps.map((step, idx) => {
         const isClose = step.type === "close";
         const ing = step.item ? INGREDIENTS[step.item] : null;
@@ -1085,9 +1110,9 @@
         </div>
 
         <div class="study-prep-badges">
-          <span class="study-badge">バンズ: ${bunName}</span>
-          <span class="study-badge heat-${recipe.heat}">温め: ${heatName}</span>
           <span class="study-badge">包装: ${wrapName}</span>
+          <span class="study-badge">バンズ: ${bunName}</span>
+          ${heatBadgeHtml}
         </div>
 
         <div class="study-steps-box">
@@ -1148,19 +1173,82 @@
     beginOrder(shuffled[0]);
   }
 
-  function startWeaknessMode() {
+  function getWeakRecipesSorted() {
+    const weakRecipes = RECIPES.filter(r => (stats.missHistory[r.id] || 0) > 0);
+    weakRecipes.sort((a, b) => (stats.missHistory[b.id] || 0) - (stats.missHistory[a.id] || 0));
+    return weakRecipes;
+  }
+
+  function openWeaknessModal() {
     if (!currentUser || currentUser === "ゲスト") {
       alert("ゲストプレイ中は苦手記録が保存されないため、氏名でログインすると利用できます。");
       return;
     }
-    const weakRecipes = RECIPES.filter(r => (stats.missHistory[r.id] || 0) > 0);
+    const weakRecipes = getWeakRecipesSorted();
     if (weakRecipes.length === 0) {
       alert("現在ミス記録のある苦手メニューはありません。素晴らしい！");
       return;
     }
-    weakRecipes.sort((a, b) => (stats.missHistory[b.id] || 0) - (stats.missHistory[a.id] || 0));
+    renderWeaknessModalList();
+    document.getElementById("modal-weakness").classList.add("active");
+  }
+
+  function renderWeaknessModalList() {
+    const listEl = document.getElementById("weakness-list");
+    const randomBtn = document.getElementById("btn-weakness-random");
+    const weakRecipes = getWeakRecipesSorted();
+
+    randomBtn.disabled = weakRecipes.length === 0;
+    listEl.innerHTML = "";
+
+    if (weakRecipes.length === 0) {
+      listEl.innerHTML = `<div class="weakness-empty">苦手リストは空になりました。</div>`;
+      return;
+    }
+
+    weakRecipes.forEach(recipe => {
+      const missCount = stats.missHistory[recipe.id] || 0;
+      const shiftLabel = recipe.shift === "morning" ? "朝トレ" : "クルトレ";
+      const row = document.createElement("div");
+      row.className = "weakness-item";
+      row.innerHTML = `
+        <div class="weakness-item-main">
+          <div class="weakness-item-title">${recipe.name}</div>
+          <div class="weakness-item-meta">${shiftLabel} / KVS: ${recipe.kvs} / ミス累計: ${missCount}回</div>
+        </div>
+        <div class="weakness-item-actions">
+          <button type="button" class="btn-weakness-play">練習</button>
+          <button type="button" class="btn-weakness-remove" title="苦手リストから削除">×</button>
+        </div>
+      `;
+
+      const launchSingle = () => {
+        document.getElementById("modal-weakness").classList.remove("active");
+        startSingleOrder(recipe);
+      };
+
+      row.querySelector(".weakness-item-main").addEventListener("click", launchSingle);
+      row.querySelector(".btn-weakness-play").addEventListener("click", launchSingle);
+
+      row.querySelector(".btn-weakness-remove").addEventListener("click", (e) => {
+        e.stopPropagation();
+        delete stats.missHistory[recipe.id];
+        saveStats();
+        renderHome();
+        renderWeaknessModalList();
+      });
+
+      listEl.appendChild(row);
+    });
+  }
+
+  function startWeaknessRandom() {
+    const weakRecipes = getWeakRecipesSorted();
+    if (weakRecipes.length === 0) return;
+    const shuffled = [...weakRecipes].sort(() => Math.random() - 0.5).slice(0, 3);
+    document.getElementById("modal-weakness").classList.remove("active");
     session.mode = "weakness";
-    session.queue = weakRecipes.slice(0, 3);
+    session.queue = shuffled;
     session.queueIndex = 0;
     beginOrder(session.queue[0]);
   }
@@ -1183,10 +1271,10 @@
     if (session.timerId) clearInterval(session.timerId);
     session.timerId = setInterval(updateTimers, 100);
 
-    if (recipe.shift === "day") {
-      session.prepQueue = ["bun", "heat", "wrap"];
+    if (recipe.shift === "morning" && recipe.bun === "muffin") {
+      session.prepQueue = ["wrap", "bun"];
     } else {
-      session.prepQueue = ["wrap"];
+      session.prepQueue = ["wrap", "bun", "heat"];
     }
     session.prepStep = 0;
 
@@ -1215,7 +1303,20 @@
     const gridEl = document.getElementById("prep-options");
     gridEl.innerHTML = "";
 
-    if (currentType === "bun") {
+    if (currentType === "wrap") {
+      instEl.textContent = "ラップ / BOXを選択してください";
+      const candidates = getWrapCandidates(recipe);
+      candidates.forEach(wrap => {
+        const card = createPrepCard(wrap.name, getWrapOptionSVG(wrap), () => {
+          if (wrap.id === recipe.wrap) {
+            nextPrepStep();
+          } else {
+            recordMiss("ラップ・BOXが違います");
+          }
+        });
+        gridEl.appendChild(card);
+      });
+    } else if (currentType === "bun") {
       instEl.textContent = "バンズを選択してください";
       Object.values(BUN_TYPES).forEach(bun => {
         const card = createPrepCard(bun.name, getBunOptionSVG(bun.id), () => {
@@ -1235,19 +1336,6 @@
             nextPrepStep();
           } else {
             recordMiss("温め方が違います");
-          }
-        });
-        gridEl.appendChild(card);
-      });
-    } else if (currentType === "wrap") {
-      instEl.textContent = "ラップ / BOXを選択してください";
-      const candidates = getWrapCandidates(recipe);
-      candidates.forEach(wrap => {
-        const card = createPrepCard(wrap.name, getWrapOptionSVG(wrap), () => {
-          if (wrap.id === recipe.wrap) {
-            nextPrepStep();
-          } else {
-            recordMiss("ラップ・BOXが違います");
           }
         });
         gridEl.appendChild(card);
@@ -1787,9 +1875,12 @@
     const bunName = BUN_TYPES[recipe.bun]?.name || "";
     const heatName = HEAT_TYPES[recipe.heat]?.name || "";
     const wrapName = WRAP_TYPES[recipe.wrap]?.name || "";
+    const heatLine = (recipe.shift === "morning" && recipe.bun === "muffin")
+      ? "ストック使用"
+      : heatName;
 
     document.getElementById("recipe-prep-info").innerHTML =
-      `バンズ: ${bunName} / 温め方: ${heatName}<br>包装: ${wrapName}`;
+      `包装: ${wrapName}<br>バンズ: ${bunName} / 温め方: ${heatLine}`;
 
     const listEl = document.getElementById("recipe-steps-list");
     listEl.innerHTML = recipe.steps.map(s => `<li>${s.label}</li>`).join("");
@@ -1869,7 +1960,8 @@
     });
 
     document.getElementById("btn-time-attack").addEventListener("click", startTimeAttack);
-    document.getElementById("btn-weakness").addEventListener("click", startWeaknessMode);
+    document.getElementById("btn-weakness").addEventListener("click", openWeaknessModal);
+    document.getElementById("btn-weakness-random").addEventListener("click", startWeaknessRandom);
 
     document.getElementById("btn-prep-quit").addEventListener("click", quitGame);
     document.getElementById("btn-play-quit").addEventListener("click", quitGame);
