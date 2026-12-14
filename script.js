@@ -980,13 +980,14 @@
   function updateUserHeader() {
     const badge = document.getElementById("current-user-label");
     const isGuest = !currentUser || currentUser === "ゲスト";
-    badge.textContent = isGuest ? "ゲストモード (記録なし)" : `${currentUser} さん`;
+    badge.textContent = isGuest ? "ゲスト" : `${currentUser} さん`;
     badge.classList.toggle("guest", isGuest);
   }
 
   function showView(viewId) {
     document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-    document.getElementById(viewId).classList.add("active");
+    const target = document.getElementById(viewId);
+    if (target) target.classList.add("active");
     window.scrollTo(0, 0);
   }
 
@@ -994,13 +995,13 @@
     const listEl = document.getElementById("menu-list");
     const filtered = RECIPES.filter(r => r.shift === currentShift);
     document.getElementById("list-category-title").textContent =
-      currentShift === "morning" ? "朝トレ 商品一覧 (BF)" : "クルトレ 商品一覧 (DAY)";
+      currentShift === "morning" ? "朝トレ 商品一覧" : "クルトレ 商品一覧";
 
     const isGuest = !currentUser || currentUser === "ゲスト";
     const clearedCount = filtered.filter(r => stats.clears[r.id]).length;
     document.getElementById("stats-summary").textContent = isGuest
-      ? "ゲストプレイ中"
-      : `クリア済: ${clearedCount} / ${filtered.length}`;
+      ? "ゲスト"
+      : `クリア: ${clearedCount} / ${filtered.length}`;
 
     const weakIds = Object.keys(stats.missHistory).filter(id => stats.missHistory[id] > 0);
     document.getElementById("weak-count").textContent = weakIds.length;
@@ -1325,7 +1326,7 @@
   function renderPrepStep() {
     const recipe = session.recipe;
     const prefix = session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "";
-    document.getElementById("prep-kvs-name").textContent = `${prefix}KVS: ${recipe.kvs}`;
+    document.getElementById("prep-kvs-name").textContent = `${prefix}${recipe.kvs}`;
 
     const dotsEl = document.getElementById("prep-step-dots");
     dotsEl.innerHTML = session.prepQueue
@@ -1463,7 +1464,7 @@
   function enterPlayStage() {
     const recipe = session.recipe;
     const prefix = session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "";
-    document.getElementById("play-kvs-name").textContent = `${prefix}KVS: ${recipe.kvs}`;
+    document.getElementById("play-kvs-name").textContent = `${prefix}${recipe.kvs}`;
 
     renderIngredientPalette();
     updateSelectionUI();
@@ -2086,4 +2087,3 @@
 
   init();
 })();
-```[cite: 3, 4, 5, 6, 7]
