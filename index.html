@@ -2,242 +2,216 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>クレカ・全口座資産管理</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>KITCHEN TRAINING</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="app-header">
-    <div class="header-inner">
-      <h1>クレカ・全口座資産管理</h1>
-      <button type="button" id="openTutorialBtn" class="help-btn">使い方</button>
+  <div id="app">
+    <section id="view-login" class="view active">
+      <div class="login-container">
+        <div class="login-card">
+          <div class="login-badge">CREW PORTAL</div>
+          <h1 class="login-title">KITCHEN<br>TRAINING</h1>
+          <p class="login-desc">登録済みの氏名を入力してログインすると、個人のベストタイムや苦手メニューが保存されます。</p>
+
+          <form id="form-login" class="login-form">
+            <label for="login-name-input" class="login-label">クルー氏名</label>
+            <input type="text" id="login-name-input" class="form-input login-input" placeholder="例：山田太郎" autocomplete="off" required>
+            <p id="login-error" class="error-text"></p>
+            <button type="submit" class="btn-login-submit">ログインして開始</button>
+          </form>
+
+          <div class="login-divider"><span>または</span></div>
+
+          <button type="button" id="btn-guest-login" class="btn-guest-login">ゲストプレイ</button>
+          <p class="guest-note">※ゲストプレイでは端末内に個人の練習記録は保存されません。</p>
+
+          <div class="login-admin-footer">
+            <button type="button" id="btn-open-admin-login" class="btn-text-link">管理者メニュー</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-home" class="view">
+      <header class="app-header">
+        <div class="header-top">
+          <div class="user-status-bar">
+            <span class="user-badge" id="current-user-label">ゲスト</span>
+            <button id="btn-logout" class="btn-logout">ログアウト</button>
+          </div>
+          <button id="btn-open-admin" class="btn-icon-text" aria-label="管理者メニュー">管理者メニュー</button>
+        </div>
+
+        <div class="title-row">
+          <h1 class="app-title">KITCHEN<br>TRAINING</h1>
+          <button id="btn-open-study" class="btn-study-entry">
+            <span class="study-entry-main">学習モード</span>
+            <span class="study-entry-sub">作り方・レシピ一覧</span>
+          </button>
+        </div>
+
+        <div class="mode-switch">
+          <button class="mode-tab active" data-shift="morning">朝トレ (BF)</button>
+          <button class="mode-tab" data-shift="day">クルトレ (DAY)</button>
+        </div>
+      </header>
+
+      <main class="home-content">
+        <div class="challenge-bar">
+          <button id="btn-time-attack" class="btn-challenge primary">
+            <span class="btn-main-label">KVS 3連続タイムアタック</span>
+            <span class="btn-sub-label">ランダム3品を連続調理</span>
+          </button>
+          <button id="btn-weakness" class="btn-challenge secondary">
+            <span class="btn-main-label">苦手克服モード</span>
+            <span class="btn-sub-label">ミスした商品を集中練習 (<span id="weak-count">0</span>)</span>
+          </button>
+        </div>
+
+        <div class="section-header">
+          <h2 id="list-category-title">朝トレ 商品一覧</h2>
+          <span class="stats-pill" id="stats-summary">クリア: 0 / 13</span>
+        </div>
+
+        <div id="menu-list" class="menu-grid"></div>
+      </main>
+    </section>
+
+    <section id="view-study" class="view">
+      <header class="app-header study-header">
+        <div class="header-top">
+          <button id="btn-study-back" class="btn-back-home">← ホームへ戻る</button>
+          <span class="study-header-badge">作り方・構成一覧</span>
+        </div>
+
+        <div class="mode-switch study-mode-switch">
+          <button class="study-tab active" data-shift="morning">朝トレ (BF)</button>
+          <button class="study-tab" data-shift="day">クルトレ (DAY)</button>
+          <button class="study-tab" data-shift="all">すべて</button>
+        </div>
+
+        <div class="study-filter-bar">
+          <input type="search" id="study-search-input" class="study-search-input" placeholder="商品名・KVS・具材で検索...">
+          <button type="button" id="btn-study-check-only" class="btn-study-filter">要チェックのみ (<span id="study-check-count">0</span>)</button>
+        </div>
+      </header>
+
+      <main class="study-content">
+        <div id="study-list" class="study-grid"></div>
+      </main>
+    </section>
+
+    <section id="view-prep" class="view">
+      <header class="game-header">
+        <button id="btn-prep-quit" class="btn-back">中断</button>
+        <div class="kvs-banner">
+          <span class="kvs-label">ORDER</span>
+          <span id="prep-kvs-name" class="kvs-name">KVS: ---</span>
+        </div>
+        <div class="timer-box" id="prep-timer">0.0s</div>
+      </header>
+
+      <main class="prep-content">
+        <div class="prep-step-indicator" id="prep-step-dots"></div>
+        <h2 id="prep-instruction" class="prep-title">バンズを選択してください</h2>
+        <div id="prep-options" class="prep-grid"></div>
+      </main>
+    </section>
+
+    <section id="view-play" class="view">
+      <header class="game-header">
+        <button id="btn-play-quit" class="btn-back">中断</button>
+        <div class="kvs-banner">
+          <span class="kvs-label">KVS</span>
+          <span id="play-kvs-name" class="kvs-name">---</span>
+        </div>
+        <div class="timer-box" id="play-timer">0.0s</div>
+      </header>
+
+      <div class="play-toolbar">
+        <button id="btn-toggle-assist" class="btn-tool active">ガイドON</button>
+        <div class="selected-indicator">
+          選択中: <strong id="selected-ingredient-name">なし</strong>
+        </div>
+        <button id="btn-open-recipe" class="btn-tool">レシピ確認</button>
+      </div>
+
+      <div id="assist-banner" class="assist-banner">
+        次の手順: <span id="assist-text">---</span>
+      </div>
+
+      <div class="workbench-area">
+        <div id="wrap-sheet" class="wrap-sheet">
+          <div id="wrap-watermark" class="wrap-watermark">WRAP</div>
+          <div id="buns-stage" class="buns-stage"></div>
+        </div>
+
+        <div id="teriyaki-vat" class="teriyaki-vat" title="てりやきソース">
+          <div class="vat-label">てりやき<br>ソース</div>
+          <div id="vat-patty-visual" class="vat-patty"></div>
+        </div>
+      </div>
+
+      <div class="palette-container">
+        <div id="ingredient-palette" class="ingredient-palette"></div>
+      </div>
+
+      <div id="feedback-overlay" class="feedback-overlay">
+        <div class="feedback-card">
+          <div id="feedback-mark" class="feedback-mark">×</div>
+          <div id="feedback-msg" class="feedback-msg">手順が違います</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal" id="modal-recipe">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="recipe-modal-title">レシピ確認</h3>
+          <button class="btn-close-modal" data-close="modal-recipe">閉じる</button>
+        </div>
+        <div id="recipe-prep-info" class="recipe-prep-info"></div>
+        <ol id="recipe-steps-list" class="recipe-steps-list"></ol>
+      </div>
     </div>
-  </header>
 
-  <main class="container">
-    <section class="action-banner" id="sec-banner">
-      <div class="action-top-row">
-        <div class="action-badge" id="actionBannerTitle">今月のスケジュールを確認中...</div>
-        <span class="priority-mode-tag" id="priorityModeTag">表示順: 自動最適化</span>
-      </div>
-      <p id="actionBannerDesc"></p>
-      <div class="schedule-pills" id="schedulePills"></div>
-    </section>
-
-    <section class="card todo-card" id="sec-todo">
-      <div class="card-header-flex">
-        <div>
-          <span class="badge badge-todo" id="todoMonthBadge">今月給与分 ATM移動TODO</span>
-          <p class="helper-text" id="todoGuideText" style="margin-top: 6px;"></p>
-        </div>
-        <button type="button" id="resetTodoBtn" class="btn-outline-sm">未完了に戻す</button>
-      </div>
-      <div class="todo-progress-wrap">
-        <div class="todo-progress-meta">
-          <span id="todoProgressLabel">完了: 0 / 5 項目</span>
-          <span id="todoTotalWithdrawLabel">ATM引出合計: ¥0</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill todo-fill" id="todoProgressBar" style="width: 0%"></div>
-        </div>
-      </div>
-      <ul id="paydayTodoList" class="todo-list"></ul>
-    </section>
-
-    <section class="card highlight-card" id="sec-next-pay">
-      <div class="card-header-flex">
-        <span class="badge" id="nextPayDateLabel">次回 10日引き落とし</span>
-        <span class="status-text" id="closingStatusText"></span>
-      </div>
-      <div class="total-amount" id="nextPayTotal">¥0</div>
-      <p class="period-text" id="nextPayPeriodText">対象期間: --</p>
-      <div id="nextPayShiftNote" class="shift-note hidden"></div>
-
-      <div class="breakdown-box">
-        <h3>口座・項目別の引き落とし充当内訳</h3>
-        <ul id="nextPayBreakdown" class="breakdown-list"></ul>
-      </div>
-
-      <button type="button" id="markPaidBtn" class="btn btn-secondary">
-        この月の引き落とし完了を記録（各口座の現在残高から精算）
-      </button>
-    </section>
-
-    <section class="card" id="sec-future-pay">
-      <div class="card-header-flex">
-        <span class="badge badge-sub">翌々月引き落とし予定</span>
-        <span class="status-text">16日以降の利用分</span>
-      </div>
-      <div class="sub-amount" id="futurePayTotal">¥0</div>
-      <p class="period-text" id="futurePayPeriodText">対象期間: --</p>
-      <ul id="futurePayBreakdown" class="breakdown-list compact"></ul>
-    </section>
-
-    <section class="card" id="sec-accounts">
-      <div class="card-header-flex">
-        <div>
-          <h2>全口座・目標残高（6項目）</h2>
-          <p class="helper-text">現在残高から未引き落としのクレカ予約分を差し引いた「実質使える額」を表示</p>
-        </div>
-        <button type="button" id="toggleSalaryAllocBtn" class="btn-outline-sm">給与一括分配</button>
-      </div>
-
-      <form id="salaryAllocForm" class="salary-alloc-panel hidden">
-        <h3>月次給与の予算一括加算（15日給料日用）</h3>
-        <p class="helper-text">入力した金額が各口座の現在残高に加算され、今月のATM移動TODO金額も自動更新されます。</p>
-        <div class="alloc-grid">
-          <label>滋賀銀行（自由費）<input type="number" id="allocFree" value="27194" min="0"></label>
-          <label>滋賀銀行（マクド）<input type="number" id="allocMc" value="3000" min="0"></label>
-          <label>ソニー銀行（海外旅行）<input type="number" id="allocTravel" value="25000" min="0"></label>
-          <label>現金（父親借金返済）<input type="number" id="allocDebt" value="20000" min="0"></label>
-          <label>関西みらい（NISA）<input type="number" id="allocNisa" value="10000" min="0"></label>
-          <label>ゆうちょ銀行（普通貯金）<input type="number" id="allocSaving" value="6000" min="0"></label>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">この内容で残高に加算する</button>
-      </form>
-
-      <div id="accountList" class="account-list"></div>
-    </section>
-
-    <section class="card" id="sec-calendar">
-      <div class="calendar-header">
-        <h2>資金・決済カレンダー</h2>
-        <div class="calendar-nav">
-          <button type="button" id="prevMonthBtn" class="cal-nav-btn">＜</button>
-          <span id="calendarMonthTitle" class="cal-month-title">2026年12月</span>
-          <button type="button" id="nextMonthBtn" class="cal-nav-btn">＞</button>
-          <button type="button" id="todayMonthBtn" class="btn-outline-sm">今月</button>
-        </div>
-      </div>
-
-      <div class="calendar-legend">
-        <span class="legend-item"><i class="dot dot-salary"></i>給料日(前倒し対応)</span>
-        <span class="legend-item"><i class="dot dot-pay"></i>引落日(後倒し対応)</span>
-        <span class="legend-item"><i class="dot dot-close"></i>15日締め</span>
-        <span class="legend-item"><i class="dot dot-spend"></i>利用・出金</span>
-      </div>
-
-      <div class="calendar-weekdays">
-        <span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span>
-      </div>
-      <div id="calendarGrid" class="calendar-grid"></div>
-
-      <div class="selected-day-panel" id="selectedDayPanel">
-        <div class="selected-day-header">
-          <strong id="selectedDateLabel">選択日の詳細</strong>
-          <span id="selectedCycleTag" class="cycle-tag"></span>
-        </div>
-        <ul id="selectedEventList" class="selected-event-list"></ul>
-      </div>
-    </section>
-
-    <section class="card" id="sec-input">
-      <h2>取引・利用の記録</h2>
-      <div class="tx-type-tabs">
-        <button type="button" class="tx-tab active" data-type="card">クレカ利用</button>
-        <button type="button" class="tx-tab" data-type="withdraw">即時出金・振替</button>
-        <button type="button" class="tx-tab" data-type="income">臨時収入・利子</button>
-      </div>
-
-      <form id="transactionForm">
-        <input type="hidden" id="txType" value="card">
-        <div class="form-row">
-          <div class="form-group">
-            <label for="txDate">日付</label>
-            <input type="date" id="txDate" required>
-            <span id="cyclePreview" class="cycle-preview"></span>
+    <div class="modal" id="modal-result">
+      <div class="modal-card result-card">
+        <div class="result-rank" id="result-rank">S</div>
+        <h3 id="result-product-name">---</h3>
+        <div class="result-stats">
+          <div class="stat-item">
+            <span>クリアタイム</span>
+            <strong id="result-time">0.0s</strong>
           </div>
-          <div class="form-group">
-            <label for="txAccount">対象口座・項目</label>
-            <select id="txAccount" required></select>
+          <div class="stat-item">
+            <span>ベストタイム</span>
+            <strong id="result-best">0.0s</strong>
+          </div>
+          <div class="stat-item">
+            <span>ミス回数</span>
+            <strong id="result-miss">0回</strong>
           </div>
         </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label for="txAmount">金額（円）</label>
-            <input type="number" id="txAmount" placeholder="例: 3500" min="1" required>
-          </div>
-          <div class="form-group">
-            <label for="txMemo">内容メモ</label>
-            <input type="text" id="txMemo" placeholder="例: Amazon、JR切符、サブスク引落など" required>
-          </div>
-        </div>
-
-        <button type="submit" id="txSubmitBtn" class="btn btn-primary btn-block">クレカ利用として記録する</button>
-      </form>
-    </section>
-
-    <section class="card" id="sec-history">
-      <div class="card-header-flex">
-        <h2>取引・利用履歴</h2>
-        <select id="filterHistory" class="filter-select">
-          <option value="all">すべて表示</option>
-          <option value="unpaid">未引き落としクレカのみ</option>
-          <option value="cashflow">即時出金・臨時収入のみ</option>
-        </select>
-      </div>
-      <ul id="historyList" class="history-list"></ul>
-    </section>
-  </main>
-
-  <div id="tutorialModal" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <span id="stepIndicator" class="step-indicator">STEP 1 / 4</span>
-        <button type="button" id="closeTutorialBtn" class="close-btn" aria-label="閉じる">×</button>
-      </div>
-
-      <div id="tutorialContent">
-        <div class="tutorial-step" data-step="1">
-          <h3>日ごとの自動優先表示＆クレカ管理</h3>
-          <p>日付やタスクの完了状況に合わせて、その日一番必要なカードが自動的に画面の上へ移動します。</p>
-          <div class="tutorial-box">
-            <ul>
-              <li><strong>1日〜10日引落日：</strong>「次回引き落とし予定」と「全口座残高」が最上位</li>
-              <li><strong>引落翌日〜15日：</strong>締め日前の「取引・利用の記録」が最上位</li>
-              <li><strong>給料日〜19日：</strong>「ATM移動TODO」が最上位（全チェック完了で自動的に通常順へ）</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="tutorial-step hidden" data-step="2">
-          <h3>クレカ利用の自動相殺（ATM移動TODO）</h3>
-          <p>旅行積立や普通貯金などをクレカで支払った場合、翌月15日給料日後のATM移動額が自動調整されます。</p>
-          <div class="tutorial-box">
-            <ul>
-              <li><strong>例（海外旅行積立）：</strong>毎月25,000円積立のうち10,000円をクレカで決済した場合、ソニー銀行へのATM入金TODOが自動で <strong>15,000円</strong> に減額されます。</li>
-              <li><strong>自動相殺：</strong>差し引かれた10,000円は滋賀銀行にそのまま残り、翌月10日のクレカ引き落としに充当されます。</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="tutorial-step hidden" data-step="3">
-          <h3>全6口座・目標管理と即時出金・臨時収入</h3>
-          <p>日常の支払い・給与分配・臨時収入をすべて一元管理できます。</p>
-          <div class="tutorial-box">
-            <ul>
-              <li><strong>即時出金・振替：</strong>ATM引出、ゆうちょのサブスク引落、新規借入などを即座に残高から差し引きます。</li>
-              <li><strong>臨時収入・利子：</strong>お祝い金や利子付与などを残高へ即時加算します。</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="tutorial-step hidden" data-step="4">
-          <h3>毎月の運用ルーティン</h3>
-          <p>毎月10日と15日前後の操作だけで資産管理が完結します。</p>
-          <div class="tutorial-box">
-            <ol>
-              <li><strong>10日頃：</strong>給与明細が出たら「給与一括分配」ボタンで予算を加算。クレカ引き落とし完了後に精算ボタンを押します。</li>
-              <li><strong>15日給料日以降：</strong>「今月給与分 ATM移動TODO」の指示通りに引き出し・入金・手渡しを行いチェックを入れます。</li>
-            </ol>
-          </div>
+        <div class="result-actions">
+          <button id="btn-retry" class="btn-modal secondary">もう一度</button>
+          <button id="btn-next-order" class="btn-modal primary">次へ (BUMP)</button>
         </div>
       </div>
+    </div>
 
-      <div class="modal-footer">
-        <button type="button" id="prevStepBtn" class="btn btn-outline">戻る</button>
-        <button type="button" id="nextStepBtn" class="btn btn-primary">次へ</button>
+    <div class="modal" id="modal-admin-auth">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3>管理者メニュー</h3>
+          <button class="btn-close-modal" data-close="modal-admin-auth">閉じる</button>
+        </div>
+        <p class="modal-desc">管理用スプレッドシートを開くにはパスワードを入力してください。</p>
+        <input type="password" id="admin-password-input" class="form-input" placeholder="パスワードを入力">
+        <p id="admin-auth-error" class="error-text"></p>
+        <button id="btn-admin-login" class="btn-modal primary full">開く</button>
       </div>
     </div>
   </div>
