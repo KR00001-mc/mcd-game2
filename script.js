@@ -40,6 +40,7 @@
     gracoro: { id: "gracoro", name: "グラコロバンズ", surface: "bun-surface-regular" },
     regular: { id: "regular", name: "レギュラーバンズ", surface: "bun-surface-regular" },
     sesame: { id: "sesame", name: "セサミバンズ", surface: "bun-surface-regular" },
+    w_sesame: { id: "w_sesame", name: "トラクター Wセサミバンズ", surface: "bun-surface-regular" },
     poppy: { id: "poppy", name: "ポピーシードバンズ", surface: "bun-surface-regular" },
     bigmac: { id: "bigmac", name: "ビッグマックバンズ", surface: "bun-surface-regular" }
   };
@@ -84,7 +85,6 @@
     wrap_griddle: { id: "wrap_griddle", name: "グリドル共用ラップ", bg: "#dfd0b8", stripe: "#8b4513", code: "McGRIDDLES" },
     box_fof: { id: "box_fof", name: "フィレオフィッシュBOX", bg: "#e8eef2", stripe: "#0088cc", code: "FILET-O-FISH BOX" },
     wrap_gracoro: { id: "wrap_gracoro", name: "グラコロラップ", bg: "#f7e38c", stripe: "#d94e1f", code: "GRACORO" },
-    wrap_gracoro_bolognese: { id: "wrap_gracoro_bolognese", name: "コク旨ボロネーゼグラコロラップ", bg: "#f5e6d3", stripe: "#b8292f", code: "BOLOGNESE GRACORO" },
     wrap_gracoro_onion: { id: "wrap_gracoro_onion", name: "とろ〜りオニオングラタン風グラコロラップ", bg: "#efe2d1", stripe: "#6d3b24", code: "ONION GRATIN GRACORO" },
     wrap_hb: { id: "wrap_hb", name: "ハンバーガーラップ", bg: "#f7f5f0", stripe: "#c8102e", code: "HAMBURGER" },
     wrap_cb: { id: "wrap_cb", name: "チーズバーガーラップ", bg: "#f7f5f0", stripe: "#ffc72c", code: "CHEESEBURGER" },
@@ -101,7 +101,11 @@
     wrap_ebifile: { id: "wrap_ebifile", name: "えびフィレオラップ", bg: "#f7f5f0", stripe: "#e84c8a", code: "EBI FILET-O" },
     wrap_samurai_egg: { id: "wrap_samurai_egg", name: "サムライ(たまごベーコン)ラップ", bg: "#f2e6e8", stripe: "#8c4a58", code: "SAMURAI MAC TAMAGO" },
     wrap_samurai_dbl: { id: "wrap_samurai_dbl", name: "サムライ(ダブル肉厚)ラップ", bg: "#e8edf2", stripe: "#2c3e50", code: "SAMURAI MAC DOUBLE" },
-    wrap_samurai_tpl: { id: "wrap_samurai_tpl", name: "サムライ(トリプル肉厚)ラップ", bg: "#e5f0eb", stripe: "#2e6f56", code: "SAMURAI MAC TRIPLE" }
+    wrap_samurai_tpl: { id: "wrap_samurai_tpl", name: "サムライ(トリプル肉厚)ラップ", bg: "#e5f0eb", stripe: "#2e6f56", code: "SAMURAI MAC TRIPLE" },
+    wrap_kokutaru: { id: "wrap_kokutaru", name: "コクタルーチキンラップ", bg: "#eedbc5", stripe: "#8b4513", code: "KOKUTARU CHICKEN" },
+    wrap_c_dbl_tmb: { id: "wrap_c_dbl_tmb", name: "チーズダブルてりやきラップ", bg: "#d9eef2", stripe: "#1b7a8c", code: "CHEESE DOUBLE TERIYAKI" },
+    wrap_potebeef: { id: "wrap_potebeef", name: "ポテビーフラップ", bg: "#1b4d3e", stripe: "#111111", code: "POTE BEEF" },
+    wrap_bai_potebeef: { id: "wrap_bai_potebeef", name: "バイーポテビーフラップ", bg: "#2b2b2b", stripe: "#8c6d46", code: "BAI POTATO BEEF" }
   };
 
   const INGREDIENTS = {
@@ -114,9 +118,11 @@
     spicy_sauce: { id: "spicy_sauce", name: "スパイシーソース", tag: "スパイシー", color: "#e85d24", shape: "dots-red" },
     garlic_pepper: { id: "garlic_pepper", name: "ガーリックペッパーソース", tag: "ガーリック", color: "#2b211a", shape: "dots-dark" },
     aburi_soy: { id: "aburi_soy", name: "炙り醤油風ソース", tag: "炙り醤油", color: "#3d1e0d", shape: "dots-dark" },
+    charcoal_onion_sauce: { id: "charcoal_onion_sauce", name: "炭火焼き風焦がしたまねぎソース", tag: "焦がし玉葱", color: "#3b2314", shape: "dots-dark" },
+    wafu_mayo: { id: "wafu_mayo", name: "和風マヨソース", tag: "和風マヨ", color: "#f3ebd3", shape: "sauce-white" },
     egg_sauce: { id: "egg_sauce", name: "タマゴソース", tag: "タマゴS", color: "#f7c844", shape: "dots-yellow" },
+    tamago_tartar: { id: "tamago_tartar", name: "たまごタルタル風フィリング", tag: "玉子タルタル", color: "#f7e07e", shape: "sauce-filling" },
     premium_croquette_sauce: { id: "premium_croquette_sauce", name: "プレミアムコロッケソース 4g", tag: "コロッケS", color: "#3b1c0e", shape: "ring-dark" },
-    tomato_bolognese: { id: "tomato_bolognese", name: "トマトボロネーゼフィリング", tag: "ボロネーゼ", color: "#7a251d", shape: "sauce-filling" },
     cheese_sauce: { id: "cheese_sauce", name: "チーズソース", tag: "チーズS", color: "#f7eed2", shape: "sauce-white" },
     onion_gratin: { id: "onion_gratin", name: "オニオングラタンフィリング", tag: "オニオンG", color: "#542d1a", shape: "sauce-filling" },
     onion: { id: "onion", name: "オニオン 3.5g", tag: "オニオン", color: "#ffffff", shape: "onion" },
@@ -139,22 +145,29 @@
     shrimp_portion: { id: "shrimp_portion", name: "シュリンプポーション", tag: "エビ", color: "#e8842c", shape: "patty" },
     fish_portion: { id: "fish_portion", name: "フィッシュポーション", tag: "FISH", color: "#e09f3e", shape: "patty-square" },
     gratin_croquette: { id: "gratin_croquette", name: "グラタンコロッケ", tag: "グラコロ", color: "#b8621b", shape: "patty" },
+    potato_patty: { id: "potato_patty", name: "ポテトパティ", tag: "ポテト", color: "#d4a238", shape: "patty-square" },
     teriyaki_patty: { id: "teriyaki_patty", name: "てりやきソース付きパティ", tag: "てりやき済", color: "#3b1808", shape: "patty-glazed" }
   };
 
   const PALETTE_ITEMS = [
     "ketchup", "mustard", "tartar", "sweet_lemon", "mustard_pepper", "bigmac_sauce",
-    "spicy_sauce", "garlic_pepper", "aburi_soy",
-    "egg_sauce", "premium_croquette_sauce", "tomato_bolognese", "cheese_sauce", "onion_gratin",
+    "spicy_sauce", "garlic_pepper", "aburi_soy", "charcoal_onion_sauce", "wafu_mayo",
+    "egg_sauce", "tamago_tartar", "premium_croquette_sauce", "cheese_sauce", "onion_gratin",
     "cheese", "white_cheddar", "half_cheese", "onion", "pickles", "slice_lettuce", "shred_lettuce", "slice_cabbage",
     "bacon", "canadian_bacon", "egg", "sausage_patty", "beef_10_1", "beef_6_1",
-    "pork_patty", "chicken_patty", "mj_chicken", "shrimp_portion", "fish_portion", "gratin_croquette"
+    "pork_patty", "chicken_patty", "mj_chicken", "shrimp_portion", "fish_portion", "gratin_croquette", "potato_patty"
   ];
+
+  const CATEGORY_ORDER = {
+    morning: ["マフィン", "グリドル", "サンド・その他"],
+    day: ["レギュラー・定番", "サムライマック", "新メニュー・期間限定", "倍マック（夜）"]
+  };
 
   const RECIPES = [
     {
       id: "bf_sausage",
       shift: "morning",
+      category: "マフィン",
       name: "ソーセージマフィン",
       kvs: "ソーセージ",
       bun: "muffin",
@@ -171,6 +184,7 @@
     {
       id: "bf_em",
       shift: "morning",
+      category: "マフィン",
       name: "エッグマックマフィン",
       kvs: "EM",
       bun: "muffin",
@@ -188,6 +202,7 @@
     {
       id: "bf_sem",
       shift: "morning",
+      category: "マフィン",
       name: "ソーセージエッグマックマフィン",
       kvs: "SEM",
       bun: "muffin",
@@ -205,6 +220,7 @@
     {
       id: "bf_mega",
       shift: "morning",
+      category: "マフィン",
       name: "メガマフィン",
       kvs: "メガマフィン",
       bun: "muffin",
@@ -223,25 +239,9 @@
       ]
     },
     {
-      id: "bf_bacon_egg",
-      shift: "morning",
-      name: "ベーコンエッグマックサンド",
-      kvs: "ベーコンエッグ",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "steam",
-      wrap: "wrap_bacon_egg",
-      targetTime: 15,
-      steps: [
-        { type: "place", item: "bacon", target: "crown", label: "[クラウン(左)] スモークベーコン 1枚" },
-        { type: "place", item: "cheese", target: "crown", label: "[クラウン(左)] スライスチーズ 1枚" },
-        { type: "place", item: "egg", target: "crown", label: "[クラウン(左)] ラウンドエッグ 1個" },
-        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
-      ]
-    },
-    {
       id: "bf_chicken_mf",
       shift: "morning",
+      category: "マフィン",
       name: "チキンマックマフィン",
       kvs: "チキン MF",
       bun: "muffin",
@@ -257,81 +257,9 @@
       ]
     },
     {
-      id: "bf_fof",
-      shift: "morning",
-      name: "フィレオフィッシュ",
-      kvs: "FOF",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "steam",
-      wrap: "box_fof",
-      targetTime: 14,
-      steps: [
-        { type: "place", item: "tartar", target: "crown", label: "[クラウン(左)] タルタルソース 1ショット" },
-        { type: "place", item: "half_cheese", target: "heel", label: "[ヒール(右)] ハーフチーズ 1枚" },
-        { type: "place", item: "fish_portion", target: "crown", label: "[クラウン(左)] フィッシュポーション 1枚" },
-        { type: "close", source: "heel", target: "crown", label: "[仕上げ] チーズ付きヒール(右)をクラウン(左)にのせる" }
-      ]
-    },
-    {
-      id: "bf_gracoro",
-      shift: "morning",
-      name: "グラコロ",
-      kvs: "グラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro",
-      targetTime: 16,
-      steps: [
-        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
-        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール(左)] プレミアムコロッケソース 4g(端)" },
-        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
-      ]
-    },
-    {
-      id: "bf_gracoro_bolognese",
-      shift: "morning",
-      name: "コク旨ボロネーゼグラコロ",
-      kvs: "ボロネゼグラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro_bolognese",
-      targetTime: 18,
-      steps: [
-        { type: "place", item: "tomato_bolognese", target: "crown", label: "[クラウン(右)] トマトボロネーゼフィリング すりきり1杯" },
-        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
-        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール(左)] プレミアムコロッケソース 4g(端)" },
-        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
-      ]
-    },
-    {
-      id: "bf_gracoro_onion",
-      shift: "morning",
-      name: "とろ〜りオニオングラタン風グラコロ",
-      kvs: "オニオングラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro_onion",
-      targetTime: 18,
-      steps: [
-        { type: "place", item: "cheese_sauce", target: "crown", label: "[クラウン(右)] チーズソース 1ショット" },
-        { type: "place", item: "onion_gratin", target: "crown", label: "[クラウン(右)] オニオングラタンフィリング すりきり1杯" },
-        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
-        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
-      ]
-    },
-    {
       id: "bf_griddle_s",
       shift: "morning",
+      category: "グリドル",
       name: "マックグリドル ソーセージ",
       kvs: "グリ ソーセージ",
       bun: "griddle",
@@ -347,6 +275,7 @@
     {
       id: "bf_griddle_se",
       shift: "morning",
+      category: "グリドル",
       name: "マックグリドル ソーセージ＆エッグ",
       kvs: "グリ SE",
       bun: "griddle",
@@ -364,6 +293,7 @@
     {
       id: "bf_griddle_be",
       shift: "morning",
+      category: "グリドル",
       name: "マックグリドル ベーコン＆エッグ",
       kvs: "グリ ベーコン E",
       bun: "griddle",
@@ -379,8 +309,84 @@
       ]
     },
     {
+      id: "bf_bacon_egg",
+      shift: "morning",
+      category: "サンド・その他",
+      name: "ベーコンエッグマックサンド",
+      kvs: "ベーコンエッグ",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "steam",
+      wrap: "wrap_bacon_egg",
+      targetTime: 15,
+      steps: [
+        { type: "place", item: "bacon", target: "crown", label: "[クラウン(左)] スモークベーコン 1枚" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン(左)] スライスチーズ 1枚" },
+        { type: "place", item: "egg", target: "crown", label: "[クラウン(左)] ラウンドエッグ 1個" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "bf_fof",
+      shift: "morning",
+      category: "サンド・その他",
+      name: "フィレオフィッシュ",
+      kvs: "FOF",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "steam",
+      wrap: "box_fof",
+      targetTime: 14,
+      steps: [
+        { type: "place", item: "tartar", target: "crown", label: "[クラウン(左)] タルタルソース 1ショット" },
+        { type: "place", item: "half_cheese", target: "heel", label: "[ヒール(右)] ハーフチーズ 1枚" },
+        { type: "place", item: "fish_portion", target: "crown", label: "[クラウン(左)] フィッシュポーション 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] チーズ付きヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "bf_gracoro",
+      shift: "morning",
+      category: "サンド・その他",
+      name: "グラコロ",
+      kvs: "グラコロ",
+      bun: "gracoro",
+      layoutType: "h_heel_left",
+      heat: "steam",
+      wrap: "wrap_gracoro",
+      targetTime: 16,
+      steps: [
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール(左)] プレミアムコロッケソース 4g(端)" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
+      ]
+    },
+    {
+      id: "bf_gracoro_onion",
+      shift: "morning",
+      category: "サンド・その他",
+      name: "とろ〜りオニオングラタン風グラコロ",
+      kvs: "オニオングラコロ",
+      bun: "gracoro",
+      layoutType: "h_heel_left",
+      heat: "steam",
+      wrap: "wrap_gracoro_onion",
+      targetTime: 18,
+      steps: [
+        { type: "place", item: "cheese_sauce", target: "crown", label: "[クラウン(右)] チーズソース 1ショット" },
+        { type: "place", item: "onion_gratin", target: "crown", label: "[クラウン(右)] オニオングラタンフィリング すりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
+      ]
+    },
+    {
       id: "day_hb",
       shift: "day",
+      category: "レギュラー・定番",
       name: "ハンバーガー",
       kvs: "HB",
       bun: "regular",
@@ -400,6 +406,7 @@
     {
       id: "day_cb",
       shift: "day",
+      category: "レギュラー・定番",
       name: "チーズバーガー",
       kvs: "チーズB",
       bun: "regular",
@@ -420,6 +427,7 @@
     {
       id: "day_dcb",
       shift: "day",
+      category: "レギュラー・定番",
       name: "ダブルチーズバーガー",
       kvs: "DCB",
       bun: "regular",
@@ -442,6 +450,7 @@
     {
       id: "day_eguchi",
       shift: "day",
+      category: "レギュラー・定番",
       name: "エグチ（エッグチーズバーガー）",
       kvs: "エグチ",
       bun: "regular",
@@ -463,6 +472,7 @@
     {
       id: "day_blb",
       shift: "day",
+      category: "レギュラー・定番",
       name: "ベーコンレタスバーガー",
       kvs: "BLB",
       bun: "sesame",
@@ -483,6 +493,7 @@
     {
       id: "day_bigmac",
       shift: "day",
+      category: "レギュラー・定番",
       name: "ビッグマック",
       kvs: "BIGMAC",
       bun: "bigmac",
@@ -508,6 +519,7 @@
     {
       id: "day_tmb",
       shift: "day",
+      category: "レギュラー・定番",
       name: "てりやきマックバーガー",
       kvs: "TMB",
       bun: "sesame",
@@ -527,6 +539,7 @@
     {
       id: "day_mcpork",
       shift: "day",
+      category: "レギュラー・定番",
       name: "マックポーク",
       kvs: "Mポーク",
       bun: "regular",
@@ -544,6 +557,7 @@
     {
       id: "day_mcchicken",
       shift: "day",
+      category: "レギュラー・定番",
       name: "マックチキン",
       kvs: "Mチキン",
       bun: "regular",
@@ -561,6 +575,7 @@
     {
       id: "day_zakuzaku",
       shift: "day",
+      category: "レギュラー・定番",
       name: "ザクザクジューシーマック",
       kvs: "ザクザクCKN",
       bun: "sesame",
@@ -578,6 +593,7 @@
     {
       id: "day_spicy_zaku",
       shift: "day",
+      category: "レギュラー・定番",
       name: "スパイシーザクザクジューシーマック",
       kvs: "スパイシーCKN",
       bun: "sesame",
@@ -595,6 +611,7 @@
     {
       id: "day_teri_ckn",
       shift: "day",
+      category: "レギュラー・定番",
       name: "てりやきチキンジューシーマック",
       kvs: "テリCKN",
       bun: "sesame",
@@ -614,6 +631,7 @@
     {
       id: "day_ebifile",
       shift: "day",
+      category: "レギュラー・定番",
       name: "えびフィレオ",
       kvs: "エビフィレオ",
       bun: "sesame",
@@ -631,6 +649,7 @@
     {
       id: "day_fof",
       shift: "day",
+      category: "レギュラー・定番",
       name: "フィレオフィッシュ",
       kvs: "FOF",
       bun: "regular",
@@ -646,64 +665,9 @@
       ]
     },
     {
-      id: "day_gracoro",
-      shift: "day",
-      name: "グラコロ",
-      kvs: "グラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro",
-      targetTime: 16,
-      steps: [
-        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
-        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール(左)] プレミアムコロッケソース 4g(端)" },
-        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
-      ]
-    },
-    {
-      id: "day_gracoro_bolognese",
-      shift: "day",
-      name: "コク旨ボロネーゼグラコロ",
-      kvs: "ボロネゼグラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro_bolognese",
-      targetTime: 18,
-      steps: [
-        { type: "place", item: "tomato_bolognese", target: "crown", label: "[クラウン(右)] トマトボロネーゼフィリング すりきり1杯" },
-        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
-        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール(左)] プレミアムコロッケソース 4g(端)" },
-        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
-      ]
-    },
-    {
-      id: "day_gracoro_onion",
-      shift: "day",
-      name: "とろ〜りオニオングラタン風グラコロ",
-      kvs: "オニオングラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro_onion",
-      targetTime: 18,
-      steps: [
-        { type: "place", item: "cheese_sauce", target: "crown", label: "[クラウン(右)] チーズソース 1ショット" },
-        { type: "place", item: "onion_gratin", target: "crown", label: "[クラウン(右)] オニオングラタンフィリング すりきり1杯" },
-        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
-        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
-        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
-        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
-      ]
-    },
-    {
       id: "day_samurai_egg",
       shift: "day",
+      category: "サムライマック",
       name: "炙り醤油風 たまごベーコン肉厚ビーフ",
       kvs: "タマゴベーコン",
       bun: "poppy",
@@ -725,6 +689,7 @@
     {
       id: "day_samurai_dbl",
       shift: "day",
+      category: "サムライマック",
       name: "炙り醤油風 ダブル肉厚ビーフ",
       kvs: "アブリダブル",
       bun: "poppy",
@@ -745,6 +710,7 @@
     {
       id: "day_samurai_tpl",
       shift: "day",
+      category: "サムライマック",
       name: "炙り醤油風 トリプル肉厚ビーフ",
       kvs: "トリプル-サムライ",
       bun: "poppy",
@@ -760,6 +726,430 @@
         { type: "place", item: "white_cheddar", target: "crown", label: "[クラウン(下)] ホワイトチェダーチーズ 3枚目(右ずらし)" },
         { type: "place", item: "beef_6_1", target: "crown", label: "[クラウン(下)] 6:1肉厚ビーフパティ 3枚(交互重ね)" },
         { type: "close", source: "heel", target: "crown", label: "[仕上げ] チーズ付きヒール(上)をクラウン(下)にのせる" }
+      ]
+    },
+    {
+      id: "day_gracoro",
+      shift: "day",
+      category: "新メニュー・期間限定",
+      name: "グラコロ",
+      kvs: "グラコロ",
+      bun: "gracoro",
+      layoutType: "h_heel_left",
+      heat: "steam",
+      wrap: "wrap_gracoro",
+      targetTime: 16,
+      steps: [
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
+        { type: "place", item: "premium_croquette_sauce", target: "heel", label: "[ヒール(左)] プレミアムコロッケソース 4g(端)" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_gracoro_onion",
+      shift: "day",
+      category: "新メニュー・期間限定",
+      name: "とろ〜りオニオングラタン風グラコロ",
+      kvs: "オニオングラコロ",
+      bun: "gracoro",
+      layoutType: "h_heel_left",
+      heat: "steam",
+      wrap: "wrap_gracoro_onion",
+      targetTime: 18,
+      steps: [
+        { type: "place", item: "cheese_sauce", target: "crown", label: "[クラウン(右)] チーズソース 1ショット" },
+        { type: "place", item: "onion_gratin", target: "crown", label: "[クラウン(右)] オニオングラタンフィリング すりきり1杯" },
+        { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
+        { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
+        { type: "place", item: "gratin_croquette", target: "heel", label: "[ヒール(左)] グラタンコロッケ 1枚" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_kokutaru",
+      shift: "day",
+      category: "新メニュー・期間限定",
+      name: "コク旨たまごタルタル ジューシーチキン",
+      kvs: "コクタルーチキン",
+      bun: "w_sesame",
+      layoutType: "v_heel_top",
+      heat: "toast",
+      wrap: "wrap_kokutaru",
+      targetTime: 18,
+      steps: [
+        { type: "place", item: "aburi_soy", target: "crown", label: "[クラウン(下)] 炙り醤油風ソース 1ショット" },
+        { type: "place", item: "tamago_tartar", target: "crown", label: "[クラウン(下)] たまごタルタル風フィリング すりきり1杯" },
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール(上)] スライスチーズ 1枚" },
+        { type: "place", item: "mj_chicken", target: "crown", label: "[クラウン(下)] MJチキンパティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(上)をクラウン(下)にのせる" }
+      ]
+    },
+    {
+      id: "day_c_dbl_tmb",
+      shift: "day",
+      category: "新メニュー・期間限定",
+      name: "チーズダブルてりやき",
+      kvs: "CダブルTMB",
+      bun: "w_sesame",
+      layoutType: "v_heel_top",
+      heat: "toast",
+      wrap: "wrap_c_dbl_tmb",
+      targetTime: 24,
+      steps: [
+        { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(下)] Mスイートレモンソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(下)] スライスレタス 14g" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン(下)] スライスチーズ 1枚" },
+        { type: "dip_teriyaki", item: "pork_patty", label: "[ソース槽] てりやきパティ 1枚目を選択し、てりやきソースにつける" },
+        { type: "pick_teriyaki", label: "[ソース槽] てりやきソースを再タップして取り出す" },
+        { type: "place", item: "teriyaki_patty", target: "crown", label: "[クラウン(下)] てりやきソース付きパティ 1枚目をのせる" },
+        { type: "dip_teriyaki", item: "pork_patty", label: "[ソース槽] てりやきパティ 2枚目を選択し、てりやきソースにつける" },
+        { type: "pick_teriyaki", label: "[ソース槽] てりやきソースを再タップして取り出す" },
+        { type: "place", item: "teriyaki_patty", target: "crown", label: "[クラウン(下)] てりやきソース付きパティ 2枚目をのせる" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(上)をクラウン(下)にのせる" }
+      ]
+    },
+    {
+      id: "day_potebeef",
+      shift: "day",
+      category: "新メニュー・期間限定",
+      name: "ザク切りポテト＆肉厚ビーフ 炭火焼き風焦がしたまねぎ",
+      kvs: "ポテビーフ",
+      bun: "w_sesame",
+      layoutType: "v_heel_top",
+      heat: "toast",
+      wrap: "wrap_potebeef",
+      targetTime: 20,
+      steps: [
+        { type: "place", item: "charcoal_onion_sauce", target: "heel", label: "[ヒール(上)] 炭火焼き風焦がしたまねぎソース 1ショット" },
+        { type: "place", item: "wafu_mayo", target: "crown", label: "[クラウン(下)] 和風マヨソース 1ショット" },
+        { type: "place", item: "bacon", target: "heel", label: "[ヒール(上)] スモークベーコン 1枚" },
+        { type: "place", item: "beef_6_1", target: "crown", label: "[クラウン(下)] 6:1肉厚ビーフパティ 1枚" },
+        { type: "place", item: "potato_patty", target: "crown", label: "[クラウン(下)] ポテトパティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(上)をクラウン(下)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_potebeef",
+      shift: "day",
+      category: "新メニュー・期間限定",
+      name: "ザク切りポテト＆ダブル肉厚ビーフ 炭火焼き風焦がしたまねぎ",
+      kvs: "バイーポテビーフ",
+      bun: "w_sesame",
+      layoutType: "v_heel_top",
+      heat: "toast",
+      wrap: "wrap_bai_potebeef",
+      targetTime: 22,
+      steps: [
+        { type: "place", item: "charcoal_onion_sauce", target: "heel", label: "[ヒール(上)] 炭火焼き風焦がしたまねぎソース 1ショット" },
+        { type: "place", item: "wafu_mayo", target: "crown", label: "[クラウン(下)] 和風マヨソース 1ショット" },
+        { type: "place", item: "bacon", target: "heel", label: "[ヒール(上)] スモークベーコン 1枚" },
+        { type: "place", item: "beef_6_1", target: "crown", label: "[クラウン(下)] 6:1肉厚ビーフパティ 1枚目" },
+        { type: "place", item: "beef_6_1", target: "crown", label: "[クラウン(下)] 6:1肉厚ビーフパティ 2枚目" },
+        { type: "place", item: "potato_patty", target: "crown", label: "[クラウン(下)] ポテトパティ 1枚" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(上)をクラウン(下)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_tmb",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍てりやきマックバーガー",
+      kvs: "倍TMB",
+      bun: "sesame",
+      layoutType: "v_heel_top",
+      heat: "steam",
+      wrap: "wrap_tmb",
+      targetTime: 23,
+      steps: [
+        { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(下)] Mスイートレモンソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(下)] スライスレタス 14g" },
+        { type: "dip_teriyaki", item: "pork_patty", label: "[ソース槽] ポークパティ 1枚目を選択し、てりやきソースにつける" },
+        { type: "pick_teriyaki", label: "[ソース槽] てりやきソースを再タップして取り出す" },
+        { type: "place", item: "teriyaki_patty", target: "crown", label: "[クラウン(下)] てりやきソース付きパティ 1枚目をのせる" },
+        { type: "dip_teriyaki", item: "pork_patty", label: "[ソース槽] ポークパティ 2枚目を選択し、てりやきソースにつける" },
+        { type: "pick_teriyaki", label: "[ソース槽] てりやきソースを再タップして取り出す" },
+        { type: "place", item: "teriyaki_patty", target: "crown", label: "[クラウン(下)] てりやきソース付きパティ 2枚目をのせる" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(上)をクラウン(下)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_dcb",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍ダブルチーズバーガー",
+      kvs: "倍DCB",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_dcb",
+      targetTime: 22,
+      steps: [
+        { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン(左)] オニオン 3.5g" },
+        { type: "place", item: "pickles", target: "crown", label: "[クラウン(左)] ピクルス 2枚" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン(左)] スライスチーズ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 2枚目" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン(左)] スライスチーズ 2枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 3枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 4枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_zakuzaku",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍ザクザクジューシーマック",
+      kvs: "倍ザクザクCKN",
+      bun: "sesame",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_zakuzaku",
+      targetTime: 17,
+      steps: [
+        { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
+        { type: "place", item: "mj_chicken", target: "crown", label: "[クラウン(左)] MJチキンパティ 1枚目" },
+        { type: "place", item: "mj_chicken", target: "crown", label: "[クラウン(左)] MJチキンパティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_teri_ckn",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍てりやきチキンジューシーマック",
+      kvs: "倍テリCKN",
+      bun: "sesame",
+      layoutType: "v_heel_top",
+      heat: "steam",
+      wrap: "wrap_teri_ckn",
+      targetTime: 23,
+      steps: [
+        { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(下)] Mスイートレモンソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(下)] スライスレタス 14g" },
+        { type: "dip_teriyaki", item: "mj_chicken", label: "[ソース槽] MJチキンパティ 1枚目を選択し、てりやきソースにつける" },
+        { type: "pick_teriyaki", label: "[ソース槽] てりやきソースを再タップして取り出す" },
+        { type: "place", item: "teriyaki_patty", target: "crown", label: "[クラウン(下)] てりやきソース付きパティ 1枚目をのせる" },
+        { type: "dip_teriyaki", item: "mj_chicken", label: "[ソース槽] MJチキンパティ 2枚目を選択し、てりやきソースにつける" },
+        { type: "pick_teriyaki", label: "[ソース槽] てりやきソースを再タップして取り出す" },
+        { type: "place", item: "teriyaki_patty", target: "crown", label: "[クラウン(下)] てりやきソース付きパティ 2枚目をのせる" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(上)をクラウン(下)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_spicy_zaku",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍スパイシーザクザクジューシーマック",
+      kvs: "倍スパイシーCKN",
+      bun: "sesame",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_spicy_zaku",
+      targetTime: 17,
+      steps: [
+        { type: "place", item: "spicy_sauce", target: "crown", label: "[クラウン(左)] スパイシーソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
+        { type: "place", item: "mj_chicken", target: "crown", label: "[クラウン(左)] MJチキンパティ 1枚目" },
+        { type: "place", item: "mj_chicken", target: "crown", label: "[クラウン(左)] MJチキンパティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_bigmac",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍ビッグマック",
+      kvs: "倍BIGMAC",
+      bun: "bigmac",
+      layoutType: "h_bigmac",
+      heat: "toast",
+      wrap: "box_bigmac",
+      targetTime: 27,
+      steps: [
+        { type: "place", item: "bigmac_sauce", target: "heel", label: "[ヒール(右)] ビッグマックソース 1ショット" },
+        { type: "place", item: "bigmac_sauce", target: "club", label: "[クラブ(中)] ビッグマックソース 1ショット" },
+        { type: "place", item: "onion", target: "heel", label: "[ヒール(右)] オニオン 3.5g" },
+        { type: "place", item: "onion", target: "club", label: "[クラブ(中)] オニオン 3.5g" },
+        { type: "place", item: "shred_lettuce", target: "heel", label: "[ヒール(右)] シュレッドレタス 14g" },
+        { type: "place", item: "shred_lettuce", target: "club", label: "[クラブ(中)] シュレッドレタス 14g" },
+        { type: "place", item: "pickles", target: "heel", label: "[ヒール(右)] ピクルス 2枚" },
+        { type: "place", item: "cheese", target: "club", label: "[クラブ(中)] スライスチーズ 1枚" },
+        { type: "place", item: "beef_10_1", target: "heel", label: "[ヒール(右)] 10:1パティ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "heel", label: "[ヒール(右)] 10:1パティ 2枚目" },
+        { type: "place", item: "beef_10_1", target: "club", label: "[クラブ(中)] 10:1パティ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "club", label: "[クラブ(中)] 10:1パティ 2枚目" },
+        { type: "close", source: "club", target: "heel", label: "[仕上げ1] クラブ(中)をヒール(右)にのせる" },
+        { type: "close", source: "crown", target: "heel", label: "[仕上げ2] クラウン(左)を一番上にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_fof",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍フィレオフィッシュ",
+      kvs: "倍FOF",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "steam",
+      wrap: "box_fof",
+      targetTime: 16,
+      steps: [
+        { type: "place", item: "tartar", target: "crown", label: "[クラウン(左)] タルタルソース 1ショット" },
+        { type: "place", item: "half_cheese", target: "heel", label: "[ヒール(右)] ハーフチーズ 1枚" },
+        { type: "place", item: "fish_portion", target: "crown", label: "[クラウン(左)] フィッシュポーション 1枚目" },
+        { type: "place", item: "fish_portion", target: "crown", label: "[クラウン(左)] フィッシュポーション 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] チーズ付きヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_blb",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍ベーコンレタスバーガー",
+      kvs: "倍BLB",
+      bun: "sesame",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_blb",
+      targetTime: 20,
+      steps: [
+        { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン(左)] オニオン 3.5g" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン(左)] スライスチーズ 1枚" },
+        { type: "place", item: "bacon", target: "crown", label: "[クラウン(左)] スモークベーコン 1枚" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_ebifile",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍えびフィレオ",
+      kvs: "倍エビフィレオ",
+      bun: "sesame",
+      layoutType: "h_crown_left",
+      heat: "steam",
+      wrap: "wrap_ebifile",
+      targetTime: 17,
+      steps: [
+        { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
+        { type: "place", item: "shrimp_portion", target: "crown", label: "[クラウン(左)] シュリンプポーション 1枚目" },
+        { type: "place", item: "shrimp_portion", target: "crown", label: "[クラウン(左)] シュリンプポーション 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_mcpork",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍マックポーク",
+      kvs: "倍Mポーク",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_mcpork",
+      targetTime: 17,
+      steps: [
+        { type: "place", item: "garlic_pepper", target: "crown", label: "[クラウン(左)] ガーリックペッパーソース 1ショット" },
+        { type: "place", item: "shred_lettuce", target: "crown", label: "[クラウン(左)] シュレッドレタス 14g" },
+        { type: "place", item: "pork_patty", target: "crown", label: "[クラウン(左)] ポークパティ 1枚目" },
+        { type: "place", item: "pork_patty", target: "crown", label: "[クラウン(左)] ポークパティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_mcchicken",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍マックチキン",
+      kvs: "倍Mチキン",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_mcchicken",
+      targetTime: 17,
+      steps: [
+        { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(左)] Mスイートレモンソース 1ショット" },
+        { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
+        { type: "place", item: "chicken_patty", target: "crown", label: "[クラウン(左)] マックチキンパティ 1枚目" },
+        { type: "place", item: "chicken_patty", target: "crown", label: "[クラウン(左)] マックチキンパティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_eguchi",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍エッグチーズバーガー",
+      kvs: "倍エグチ",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_eguchi",
+      targetTime: 20,
+      steps: [
+        { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン(左)] オニオン 3.5g" },
+        { type: "place", item: "pickles", target: "crown", label: "[クラウン(左)] ピクルス 1枚" },
+        { type: "place", item: "egg", target: "crown", label: "[クラウン(左)] ラウンドエッグ 1個" },
+        { type: "place", item: "cheese", target: "heel", label: "[ヒール(右)] スライスチーズ 1枚" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] チーズ付きヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_hb",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍ハンバーガー",
+      kvs: "倍HB",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_hb",
+      targetTime: 17,
+      steps: [
+        { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン(左)] オニオン 3.5g" },
+        { type: "place", item: "pickles", target: "crown", label: "[クラウン(左)] ピクルス 1枚" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
+      ]
+    },
+    {
+      id: "day_bai_cb",
+      shift: "day",
+      category: "倍マック（夜）",
+      name: "倍チーズバーガー",
+      kvs: "倍チーズB",
+      bun: "regular",
+      layoutType: "h_crown_left",
+      heat: "toast",
+      wrap: "wrap_cb",
+      targetTime: 18,
+      steps: [
+        { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
+        { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
+        { type: "place", item: "onion", target: "crown", label: "[クラウン(左)] オニオン 3.5g" },
+        { type: "place", item: "pickles", target: "crown", label: "[クラウン(左)] ピクルス 1枚" },
+        { type: "place", item: "cheese", target: "crown", label: "[クラウン(左)] スライスチーズ 1枚" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 1枚目" },
+        { type: "place", item: "beef_10_1", target: "crown", label: "[クラウン(左)] 10:1パティ 2枚目" },
+        { type: "close", source: "heel", target: "crown", label: "[仕上げ] ヒール(右)をクラウン(左)にのせる" }
       ]
     }
   ];
@@ -1051,6 +1441,17 @@
     window.scrollTo(0, 0);
   }
 
+  function createCategoryHeader(title, count) {
+    const header = document.createElement("div");
+    header.style.cssText =
+      "grid-column: 1 / -1; margin: 16px 0 6px; padding: 6px 12px; " +
+      "background: #f3f4f6; border-left: 4px solid #da291c; border-radius: 4px; " +
+      "font-size: 13px; font-weight: 800; color: #1f2937; display: flex; " +
+      "justify-content: space-between; align-items: center;";
+    header.innerHTML = `<span>${title}</span><span style="font-size:11px;font-weight:700;color:#6b7280;">${count}品</span>`;
+    return header;
+  }
+
   function renderHome() {
     const listEl = document.getElementById("menu-list");
     const filtered = RECIPES.filter(r => r.shift === currentShift);
@@ -1067,24 +1468,37 @@
     document.getElementById("weak-count").textContent = weakIds.length;
 
     listEl.innerHTML = "";
+    const categories = CATEGORY_ORDER[currentShift] || [];
+    const grouped = new Map();
+    categories.forEach(cat => grouped.set(cat, []));
     filtered.forEach(recipe => {
-      const best = stats.bestTimes[recipe.id];
-      const bestText = best ? `ベスト: ${best.toFixed(1)}s` : `目標: ${recipe.targetTime}s`;
-      const card = document.createElement("div");
-      card.className = "menu-card";
-      card.innerHTML = `
-        <div class="menu-thumb">${getProductSVG(recipe)}</div>
-        <div class="menu-info">
-          <div class="menu-title">${recipe.name}</div>
-          <div class="menu-kvs">KVS: ${recipe.kvs}</div>
-          <div class="menu-record">${bestText}</div>
-        </div>
-        <button class="btn-start-menu">${currentShift === "morning" ? "朝トレ" : "クルトレ"}</button>
-      `;
-      card.querySelector(".btn-start-menu").addEventListener("click", () => {
-        startSingleOrder(recipe);
+      const cat = recipe.category || "その他";
+      if (!grouped.has(cat)) grouped.set(cat, []);
+      grouped.get(cat).push(recipe);
+    });
+
+    grouped.forEach((items, cat) => {
+      if (items.length === 0) return;
+      listEl.appendChild(createCategoryHeader(cat, items.length));
+      items.forEach(recipe => {
+        const best = stats.bestTimes[recipe.id];
+        const bestText = best ? `ベスト: ${best.toFixed(1)}s` : `目標: ${recipe.targetTime}s`;
+        const card = document.createElement("div");
+        card.className = "menu-card";
+        card.innerHTML = `
+          <div class="menu-thumb">${getProductSVG(recipe)}</div>
+          <div class="menu-info">
+            <div class="menu-title">${recipe.name}</div>
+            <div class="menu-kvs">KVS: ${recipe.kvs}</div>
+            <div class="menu-record">${bestText}</div>
+          </div>
+          <button class="btn-start-menu">${currentShift === "morning" ? "朝トレ" : "クルトレ"}</button>
+        `;
+        card.querySelector(".btn-start-menu").addEventListener("click", () => {
+          startSingleOrder(recipe);
+        });
+        listEl.appendChild(card);
       });
-      listEl.appendChild(card);
     });
   }
 
@@ -1136,7 +1550,7 @@
       if (!query) return true;
 
       const haystack = normalizeName(
-        `${recipe.name} ${recipe.kvs} ${BUN_TYPES[recipe.bun]?.name || ""} ${WRAP_TYPES[recipe.wrap]?.name || ""} ${recipe.steps.map(s => s.label).join(" ")}`
+        `${recipe.name} ${recipe.kvs} ${recipe.category || ""} ${BUN_TYPES[recipe.bun]?.name || ""} ${WRAP_TYPES[recipe.wrap]?.name || ""} ${recipe.steps.map(s => s.label).join(" ")}`
       ).toLowerCase();
       return haystack.includes(query);
     });
@@ -1147,86 +1561,99 @@
       return;
     }
 
+    const grouped = new Map();
     filtered.forEach(recipe => {
-      const isChecked = studyCheckedIds.has(recipe.id);
-      const bunName = BUN_TYPES[recipe.bun]?.name || "";
-      const heatName = HEAT_TYPES[recipe.heat]?.name || "";
-      const wrapName = WRAP_TYPES[recipe.wrap]?.name || "";
-      const layoutText = getRecipeLayout(recipe).summary;
-      const shiftTag = recipe.shift === "morning"
-        ? `<span class="study-shift-tag bf">朝トレ</span>`
-        : `<span class="study-shift-tag day">クルトレ</span>`;
+      const cat = recipe.category || "その他";
+      const key = studyShiftFilter === "all"
+        ? `${recipe.shift === "morning" ? "朝トレ" : "クルトレ"} / ${cat}`
+        : cat;
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(recipe);
+    });
 
-      const heatBadgeHtml = (recipe.shift === "morning" && recipe.bun === "muffin")
-        ? `<span class="study-badge">温め: ストック使用</span>`
-        : `<span class="study-badge heat-${recipe.heat}">温め: ${heatName}</span>`;
+    grouped.forEach((items, key) => {
+      listEl.appendChild(createCategoryHeader(key, items.length));
+      items.forEach(recipe => {
+        const isChecked = studyCheckedIds.has(recipe.id);
+        const bunName = BUN_TYPES[recipe.bun]?.name || "";
+        const heatName = HEAT_TYPES[recipe.heat]?.name || "";
+        const wrapName = WRAP_TYPES[recipe.wrap]?.name || "";
+        const layoutText = getRecipeLayout(recipe).summary;
+        const shiftTag = recipe.shift === "morning"
+          ? `<span class="study-shift-tag bf">朝トレ</span>`
+          : `<span class="study-shift-tag day">クルトレ</span>`;
 
-      const stepsHtml = recipe.steps.map((step, idx) => {
-        const isClose = step.type === "close";
-        const ing = step.item ? INGREDIENTS[step.item] : null;
-        const iconHtml = ing
-          ? getIngredientSVG(ing, 22)
-          : `<span style="font-size:12px;font-weight:800;color:#555;">●</span>`;
-        const posBadge = getStepPositionBadge(step);
-        const cleanText = stripBracketPrefix(step.label);
+        const heatBadgeHtml = (recipe.shift === "morning" && recipe.bun === "muffin")
+          ? `<span class="study-badge">温め: ストック使用</span>`
+          : `<span class="study-badge heat-${recipe.heat}">温め: ${heatName}</span>`;
 
-        return `
-          <div class="study-step-row">
-            <span class="study-step-num ${isClose ? "close-step" : ""}">${idx + 1}</span>
-            ${posBadge}
-            <span class="study-step-icon">${iconHtml}</span>
-            <span class="study-step-text">${cleanText}</span>
+        const stepsHtml = recipe.steps.map((step, idx) => {
+          const isClose = step.type === "close";
+          const ing = step.item ? INGREDIENTS[step.item] : null;
+          const iconHtml = ing
+            ? getIngredientSVG(ing, 22)
+            : `<span style="font-size:12px;font-weight:800;color:#555;">●</span>`;
+          const posBadge = getStepPositionBadge(step);
+          const cleanText = stripBracketPrefix(step.label);
+
+          return `
+            <div class="study-step-row">
+              <span class="study-step-num ${isClose ? "close-step" : ""}">${idx + 1}</span>
+              ${posBadge}
+              <span class="study-step-icon">${iconHtml}</span>
+              <span class="study-step-text">${cleanText}</span>
+            </div>
+          `;
+        }).join("");
+
+        const card = document.createElement("div");
+        card.className = `study-card ${isChecked ? "checked" : ""}`;
+        card.innerHTML = `
+          <div class="study-card-top">
+            <div class="study-card-title-group">
+              <div class="menu-thumb">${getProductSVG(recipe)}</div>
+              <div>
+                <div class="study-card-name">${shiftTag}${recipe.name}</div>
+                <div class="study-card-kvs">KVS: ${recipe.kvs} / 目標: ${recipe.targetTime}s</div>
+              </div>
+            </div>
+            <button type="button" class="btn-study-check ${isChecked ? "checked" : ""}">
+              ${isChecked ? "★ 要チェック" : "☆ チェック"}
+            </button>
+          </div>
+
+          <div class="study-prep-badges">
+            <span class="study-badge">包装: ${wrapName}</span>
+            <span class="study-badge">バンズ: ${bunName}</span>
+            ${heatBadgeHtml}
+            <span class="study-badge">配置: ${layoutText}</span>
+          </div>
+
+          <div class="study-steps-box">
+            ${stepsHtml}
+          </div>
+
+          <div class="study-card-footer">
+            <button type="button" class="btn-study-practice">この商品を練習する</button>
           </div>
         `;
-      }).join("");
 
-      const card = document.createElement("div");
-      card.className = `study-card ${isChecked ? "checked" : ""}`;
-      card.innerHTML = `
-        <div class="study-card-top">
-          <div class="study-card-title-group">
-            <div class="menu-thumb">${getProductSVG(recipe)}</div>
-            <div>
-              <div class="study-card-name">${shiftTag}${recipe.name}</div>
-              <div class="study-card-kvs">KVS: ${recipe.kvs} / 目標: ${recipe.targetTime}s</div>
-            </div>
-          </div>
-          <button type="button" class="btn-study-check ${isChecked ? "checked" : ""}">
-            ${isChecked ? "★ 要チェック" : "☆ チェック"}
-          </button>
-        </div>
+        card.querySelector(".btn-study-check").addEventListener("click", () => {
+          if (studyCheckedIds.has(recipe.id)) {
+            studyCheckedIds.delete(recipe.id);
+          } else {
+            studyCheckedIds.add(recipe.id);
+          }
+          saveStudyChecks();
+          renderStudyList();
+        });
 
-        <div class="study-prep-badges">
-          <span class="study-badge">包装: ${wrapName}</span>
-          <span class="study-badge">バンズ: ${bunName}</span>
-          ${heatBadgeHtml}
-          <span class="study-badge">配置: ${layoutText}</span>
-        </div>
+        card.querySelector(".btn-study-practice").addEventListener("click", () => {
+          startSingleOrder(recipe);
+        });
 
-        <div class="study-steps-box">
-          ${stepsHtml}
-        </div>
-
-        <div class="study-card-footer">
-          <button type="button" class="btn-study-practice">この商品を練習する</button>
-        </div>
-      `;
-
-      card.querySelector(".btn-study-check").addEventListener("click", () => {
-        if (studyCheckedIds.has(recipe.id)) {
-          studyCheckedIds.delete(recipe.id);
-        } else {
-          studyCheckedIds.add(recipe.id);
-        }
-        saveStudyChecks();
-        renderStudyList();
+        listEl.appendChild(card);
       });
-
-      card.querySelector(".btn-study-practice").addEventListener("click", () => {
-        startSingleOrder(recipe);
-      });
-
-      listEl.appendChild(card);
     });
   }
 
@@ -1435,7 +1862,7 @@
     const all = Object.values(WRAP_TYPES);
     const morningIds = [
       "wrap_muffin", "wrap_mega", "wrap_chicken_mf", "wrap_bacon_egg", "wrap_griddle",
-      "box_fof", "wrap_gracoro", "wrap_gracoro_bolognese", "wrap_gracoro_onion"
+      "box_fof", "wrap_gracoro", "wrap_gracoro_onion"
     ];
     if (recipe.shift === "morning") {
       const pool = all.filter(w => morningIds.includes(w.id));
@@ -1475,6 +1902,18 @@
         <path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="#d99232"/>
       </svg>`;
     }
+    if (bunId === "w_sesame") {
+      return `<svg width="70" height="60" viewBox="0 0 70 60">
+        <path d="M12 26 C12 10, 58 10, 58 26 Z" fill="#d99232"/>
+        <circle cx="24" cy="18" r="1.5" fill="#f7eed2"/>
+        <circle cx="32" cy="15" r="1.5" fill="#2b211a"/>
+        <circle cx="40" cy="16" r="1.5" fill="#f7eed2"/>
+        <circle cx="46" cy="20" r="1.5" fill="#2b211a"/>
+        <circle cx="29" cy="22" r="1.5" fill="#f7eed2"/>
+        <circle cx="38" cy="22" r="1.5" fill="#2b211a"/>
+        <path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="#d99232"/>
+      </svg>`;
+    }
     const col = bunId === "muffin" ? "#d9b37c" : bunId === "griddle" ? "#c67d22" : bunId === "gracoro" ? "#ebb25c" : "#e39b38";
     return `<svg width="70" height="60" viewBox="0 0 70 60">
       <path d="M12 26 C12 10, 58 10, 58 26 Z" fill="${col}"/>
@@ -1498,10 +1937,11 @@
   }
 
   function getWrapOptionSVG(wrap) {
+    const textColor = (wrap.bg === "#2b2b2b" || wrap.bg === "#1b4d3e") ? "#f7f5f0" : "#333";
     return `<svg width="90" height="64" viewBox="0 0 90 64">
       <rect x="5" y="4" width="80" height="56" rx="4" fill="${wrap.bg}" stroke="#bbb" stroke-width="1.5"/>
       <rect x="5" y="26" width="80" height="12" fill="${wrap.stripe}"/>
-      <text x="45" y="20" font-size="5.5" font-weight="bold" text-anchor="middle" fill="#333">${wrap.code}</text>
+      <text x="45" y="20" font-size="5.5" font-weight="bold" text-anchor="middle" fill="${textColor}">${wrap.code}</text>
     </svg>`;
   }
 
@@ -1591,7 +2031,7 @@
         </svg>`;
       case "sauce-filling":
         return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="11" fill="${ing.color}" stroke="#2b1407" stroke-width="1.5"/>
+          <circle cx="18" cy="18" r="11" fill="${ing.color}" stroke="#8c7a3e" stroke-width="1.5"/>
         </svg>`;
       case "sauce-white":
         return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
