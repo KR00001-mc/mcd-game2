@@ -1833,16 +1833,21 @@
       });
     } else if (currentType === "bun") {
       instEl.textContent = "バンズを選択してください";
-      Object.values(BUN_TYPES).forEach(bun => {
-        const card = createPrepCard(bun.name, getBunOptionSVG(bun.id), () => {
-          if (bun.id === recipe.bun) {
-            nextPrepStep();
-          } else {
-            recordMiss("バンズが違います");
-          }
+      const usedBunIds = new Set(
+        RECIPES.filter(r => r.shift === recipe.shift).map(r => r.bun)
+      );
+      Object.values(BUN_TYPES)
+        .filter(bun => usedBunIds.has(bun.id))
+        .forEach(bun => {
+          const card = createPrepCard(bun.name, getBunOptionSVG(bun.id), () => {
+            if (bun.id === recipe.bun) {
+              nextPrepStep();
+            } else {
+              recordMiss("バンズが違います");
+            }
+          });
+          gridEl.appendChild(card);
         });
-        gridEl.appendChild(card);
-      });
     } else if (currentType === "heat") {
       instEl.textContent = "温め方を選択してください";
       Object.values(HEAT_TYPES).forEach(heat => {
