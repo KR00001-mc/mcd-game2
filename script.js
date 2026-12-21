@@ -4,6 +4,9 @@
   const STORAGE_KEY_CURRENT_USER = "mcd_kitchen_current_user_v1";
   const STORAGE_KEY_LAST_ACTIVE = "mcd_kitchen_last_active_v1";
   const STORAGE_KEY_STUDY_CHECKS = "mcd_kitchen_study_checks_v1";
+  const STORAGE_KEY_RUSH_BEST_PREFIX = "mcd_kitchen_rush_best_user_";
+  const RUSH_INITIAL_TIME = 90; // 制限時間90秒
+  const RUSH_MAX_LIVES = 3;     // ライフ3つ
   const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
   const ADMIN_PASS = "197107";
   const ADMIN_SHEET_URL = "https://docs.google.com/spreadsheets/d/1zVrJH6fX9nBimHYlcc_eExBd3yzW4y_lviB2EVcjgLk/edit?gid=0#gid=0";
@@ -1183,11 +1186,20 @@
     currentOrderMisses: [],
     sessionLogs: [],
     startTime: 0,
-    timerId: null
+    timerId: null,
+    rushActive: false,
+    rushTimeLeft: 0,
+    rushScore: 0,
+    rushCombo: 0,
+    rushMaxCombo: 0,
+    rushServed: 0,
+    rushLives: RUSH_MAX_LIVES,
+    rushTimerId: null
   };
 
   async function init() {
     ensureWeaknessModal();
+    ensureRushUI();
     bindEvents();
     setupIdleMonitor();
     await syncRosterFromCloud();
@@ -1275,7 +1287,10 @@
 
   function performAutoLogout(targetUserName, isOnStartup) {
     if (session.timerId) clearInterval(session.timerId);
+    if (session.rushTimerId) clearInterval(session.rushTimerId);
     if (idleTimerId) clearTimeout(idleTimerId);
+    session.rushActive = false;
+    updateRushHUD();
 
     const userLabel = targetUserName || "ゲスト";
     logAuthEvent(userLabel, "ログアウト(20分自動)", isOnStartup ? "前回操作から20分以上経過のため起動時に自動ログアウト" : "20分間操作がなかったため自動ログアウト");
@@ -1412,7 +1427,10 @@
 
   function logout() {
     if (session.timerId) clearInterval(session.timerId);
+    if (session.rushTimerId) clearInterval(session.rushTimerId);
     if (idleTimerId) clearTimeout(idleTimerId);
+    session.rushActive = false;
+    updateRushHUD();
 
     if (currentUser) {
       logAuthEvent(currentUser, "ログアウト(手動)", "ログアウトボタンから終了");
@@ -1466,6 +1484,12 @@
 
     const weakIds = Object.keys(stats.missHistory).filter(id => stats.missHistory[id] > 0);
     document.getElementById("weak-count").textContent = weakIds.length;
+
+    const rushBestEl = document.getElementById("rush-best-label");
+    if (rushBestEl) {
+      const rushBest = getRushBestScore();
+      rushBestEl.textContent = `90秒スコアアタック / 最高: ${rushBest} pt`;
+    }
 
     listEl.innerHTML = "";
     const categories = CATEGORY_ORDER[currentShift] || [];
@@ -1673,6 +1697,8 @@
 
   function startSingleOrder(recipe) {
     session.mode = "single";
+    session.rushActive = false;
+    updateRushHUD();
     session.queue = [recipe];
     session.queueIndex = 0;
     beginOrder(recipe);
@@ -1683,6 +1709,8 @@
     if (pool.length === 0) return;
     const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
     session.mode = "timeattack";
+    session.rushActive = false;
+    updateRushHUD();
     session.queue = shuffled;
     session.queueIndex = 0;
     beginOrder(shuffled[0]);
@@ -1763,6 +1791,8 @@
     const shuffled = [...weakRecipes].sort(() => Math.random() - 0.5).slice(0, 3);
     document.getElementById("modal-weakness").classList.remove("active");
     session.mode = "weakness";
+    session.rushActive = false;
+    updateRushHUD();
     session.queue = shuffled;
     session.queueIndex = 0;
     beginOrder(session.queue[0]);
@@ -1778,7 +1808,7 @@
     session.mergedSlots = { heel: false, club: false, crown: false };
     session.missCount = 0;
     session.currentOrderMisses = [];
-    if (session.queueIndex === 0) {
+    if (!session.rushActive && session.queueIndex === 0) {
       session.sessionLogs = [];
     }
     session.startTime = performance.now();
@@ -1805,7 +1835,9 @@
 
   function renderPrepStep() {
     const recipe = session.recipe;
-    const prefix = session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "";
+    const prefix = session.rushActive
+      ? `[${session.rushServed + 1}品目] `
+      : (session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "");
     document.getElementById("prep-kvs-name").textContent = `${prefix}${recipe.kvs}`;
 
     const dotsEl = document.getElementById("prep-step-dots");
@@ -1961,7 +1993,9 @@
 
   function enterPlayStage() {
     const recipe = session.recipe;
-    const prefix = session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "";
+    const prefix = session.rushActive
+      ? `[${session.rushServed + 1}品目] `
+      : (session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "");
     document.getElementById("play-kvs-name").textContent = `${prefix}${recipe.kvs}`;
 
     renderIngredientPalette();
@@ -2328,6 +2362,17 @@
     setTimeout(() => {
       overlay.classList.remove("show");
     }, 650);
+
+    if (session.rushActive) {
+      session.rushCombo = 0;
+      session.rushLives--;
+      session.rushScore = Math.max(0, session.rushScore - 50);
+      updateRushHUD();
+      showRushToast("コンボ切れ！ -50pt / ♥-1");
+      if (session.rushLives <= 0) {
+        finishRushMode("ライフ切れ！（シフト交代）");
+      }
+    }
   }
 
   function updateAssistBanner() {
@@ -2347,6 +2392,28 @@
     clearInterval(session.timerId);
     const elapsed = (performance.now() - session.startTime) / 1000;
     const recipe = session.recipe;
+
+    if (session.rushActive) {
+      session.rushServed++;
+      session.rushCombo++;
+      if (session.rushCombo > session.rushMaxCombo) {
+        session.rushMaxCombo = session.rushCombo;
+      }
+      const multiplier = Math.min(3, 1 + Math.floor(session.rushCombo / 3) * 0.5);
+      const isSpeedBonus = session.missCount === 0 && elapsed <= recipe.targetTime;
+      const gained = Math.round((isSpeedBonus ? 200 : 120) * multiplier);
+      session.rushScore += gained;
+      if (isSpeedBonus) {
+        session.rushTimeLeft += 5;
+        showRushToast(`SPEED BONUS! +5s / +${gained}pt (${multiplier.toFixed(1)}倍)`);
+      } else {
+        showRushToast(`提供完了！ +${gained}pt (${multiplier.toFixed(1)}倍)`);
+      }
+      updateRushHUD();
+      beginOrder(pickNextRushRecipe());
+      return;
+    }
+
     const isGuest = !currentUser || currentUser === "ゲスト";
 
     if (!isGuest) {
@@ -2524,11 +2591,19 @@
 
     document.getElementById("btn-retry").addEventListener("click", () => {
       document.getElementById("modal-result").classList.remove("active");
-      beginOrder(session.recipe);
+      if (session.mode === "rush") {
+        startRushMode();
+      } else {
+        beginOrder(session.recipe);
+      }
     });
 
     document.getElementById("btn-next-order").addEventListener("click", () => {
       document.getElementById("modal-result").classList.remove("active");
+      if (session.mode === "rush") {
+        quitGame();
+        return;
+      }
       if (session.queueIndex + 1 < session.queue.length) {
         session.queueIndex++;
         beginOrder(session.queue[session.queueIndex]);
@@ -2554,8 +2629,164 @@
     });
   }
 
+  function getRushBestScore() {
+    if (!currentUser || currentUser === "ゲスト") return 0;
+    return Number(localStorage.getItem(STORAGE_KEY_RUSH_BEST_PREFIX + normalizeName(currentUser)) || 0);
+  }
+
+  function saveRushBestScore(score) {
+    if (!currentUser || currentUser === "ゲスト") return;
+    const prev = getRushBestScore();
+    if (score > prev) {
+      localStorage.setItem(STORAGE_KEY_RUSH_BEST_PREFIX + normalizeName(currentUser), String(score));
+    }
+  }
+
+  function getRushTitle(score) {
+    if (score >= 4000) return "LEGEND（伝説）";
+    if (score >= 2500) return "シフトマネージャー";
+    if (score >= 1500) return "スタークルー";
+    if (score >= 800) return "エースクルー";
+    return "見習いクルー";
+  }
+
+  function ensureRushUI() {
+    if (!document.getElementById("rush-launch-bar")) {
+      const listEl = document.getElementById("menu-list");
+      if (listEl && listEl.parentElement) {
+        const bar = document.createElement("div");
+        bar.id = "rush-launch-bar";
+        bar.className = "rush-launch-bar";
+        bar.innerHTML = `
+          <div class="rush-launch-info">
+            <span class="rush-launch-title">🔥 ピークタイム・ラッシュ！</span>
+            <span id="rush-best-label" class="rush-launch-sub">90秒スコアアタック / 最高: 0 pt</span>
+          </div>
+          <button type="button" id="btn-start-rush" class="btn-rush-start">営業スタート</button>
+        `;
+        listEl.parentElement.insertBefore(bar, listEl);
+        bar.querySelector("#btn-start-rush").addEventListener("click", startRushMode);
+      }
+    }
+
+    ["view-prep", "view-play"].forEach(viewId => {
+      const view = document.getElementById(viewId);
+      if (view && !view.querySelector(".rush-hud")) {
+        const hud = document.createElement("div");
+        hud.className = "rush-hud";
+        hud.innerHTML = `
+          <span class="rush-hud-item">⏱ <span class="rush-hud-time">90.0</span>s</span>
+          <span class="rush-hud-item">💰 <span class="rush-hud-score">0</span>pt</span>
+          <span class="rush-hud-item rush-hud-combo">🔥 <span class="rush-hud-combo-val">0</span></span>
+          <span class="rush-hud-hearts">♥♥♥</span>
+        `;
+        view.insertBefore(hud, view.firstChild);
+      }
+    });
+
+    if (!document.getElementById("rush-toast")) {
+      const toast = document.createElement("div");
+      toast.id = "rush-toast";
+      toast.className = "rush-toast";
+      document.body.appendChild(toast);
+    }
+  }
+
+  function showRushToast(text) {
+    const toast = document.getElementById("rush-toast");
+    if (!toast) return;
+    toast.textContent = text;
+    toast.classList.add("show");
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, 1100);
+  }
+
+  function updateRushHUD() {
+    document.querySelectorAll(".rush-hud").forEach(hud => {
+      hud.classList.toggle("active", session.rushActive);
+      if (!session.rushActive) return;
+
+      const timeEl = hud.querySelector(".rush-hud-time");
+      timeEl.textContent = Math.max(0, session.rushTimeLeft).toFixed(1);
+      timeEl.classList.toggle("danger", session.rushTimeLeft <= 15);
+
+      hud.querySelector(".rush-hud-score").textContent = session.rushScore;
+      hud.querySelector(".rush-hud-combo-val").textContent = session.rushCombo;
+      hud.querySelector(".rush-hud-hearts").textContent =
+        "♥".repeat(Math.max(0, session.rushLives)) + "♡".repeat(Math.max(0, RUSH_MAX_LIVES - session.rushLives));
+    });
+  }
+
+  function pickNextRushRecipe() {
+    const pool = RECIPES.filter(r => r.shift === currentShift);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function startRushMode() {
+    ensureRushUI();
+    session.mode = "rush";
+    session.rushActive = true;
+    session.rushTimeLeft = RUSH_INITIAL_TIME;
+    session.rushScore = 0;
+    session.rushCombo = 0;
+    session.rushMaxCombo = 0;
+    session.rushServed = 0;
+    session.rushLives = RUSH_MAX_LIVES;
+    session.sessionLogs = [];
+    session.queue = [];
+    session.queueIndex = 0;
+
+    if (session.rushTimerId) clearInterval(session.rushTimerId);
+    session.rushTimerId = setInterval(() => {
+      if (!session.rushActive) return;
+      session.rushTimeLeft -= 0.1;
+      updateRushHUD();
+      if (session.rushTimeLeft <= 0) {
+        finishRushMode("タイムアップ！（営業時間終了）");
+      }
+    }, 100);
+
+    updateRushHUD();
+    showRushToast("営業スタート！90秒間ラッシュ！");
+    beginOrder(pickNextRushRecipe());
+  }
+
+  function finishRushMode(reasonText) {
+    if (!session.rushActive) return;
+    session.rushActive = false;
+    if (session.rushTimerId) clearInterval(session.rushTimerId);
+    if (session.timerId) clearInterval(session.timerId);
+    updateRushHUD();
+
+    saveRushBestScore(session.rushScore);
+    const best = getRushBestScore();
+    const title = getRushTitle(session.rushScore);
+
+    document.getElementById("result-rank").textContent = title;
+    document.getElementById("result-product-name").textContent = reasonText;
+    document.getElementById("result-time").textContent = `${session.rushServed}品提供`;
+    document.getElementById("result-best").textContent = `最高: ${best} pt`;
+    document.getElementById("result-miss").textContent = `最大${session.rushMaxCombo}コンボ`;
+    document.getElementById("btn-next-order").textContent = "ホームへ戻る";
+    document.getElementById("modal-result").classList.add("active");
+
+    const isGuest = !currentUser || currentUser === "ゲスト";
+    sendPlayLogToGAS({
+      timestamp: formatTimestamp(new Date()),
+      userName: isGuest ? "ゲスト" : currentUser,
+      mode: currentShift === "morning" ? "朝ラッシュ(90s)" : "昼ラッシュ(90s)",
+      resultText: `スコア:${session.rushScore}pt / ${session.rushServed}品 / 最大${session.rushMaxCombo}コンボ / 称号:${title}`,
+      questions: []
+    });
+  }
+
   function quitGame() {
     if (session.timerId) clearInterval(session.timerId);
+    if (session.rushTimerId) clearInterval(session.rushTimerId);
+    session.rushActive = false;
+    updateRushHUD();
     renderHome();
     showView("view-home");
   }

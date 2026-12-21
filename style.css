@@ -1618,3 +1618,124 @@ body {
   color: #1f2937;
   background: #f3f4f6;
 }
+/* ===== ピークタイム・ラッシュモード ===== */
+.rush-launch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1f2937 0%, #374151 100%);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+}
+
+.rush-launch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rush-launch-title {
+  font-size: 14px;
+  font-weight: 900;
+  color: #ffc72c;
+  letter-spacing: 0.02em;
+}
+
+.rush-launch-sub {
+  font-size: 11px;
+  color: #e5e7eb;
+}
+
+.btn-rush-start {
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #ffc72c 0%, #f59e0b 100%);
+  color: #1f2937;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35);
+}
+
+.btn-rush-start:active {
+  transform: translateY(1px);
+}
+
+/* プレイ中のラッシュHUD */
+.rush-hud {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  margin: 0 0 8px;
+  border-radius: 10px;
+  background: #111827;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.rush-hud.active {
+  display: flex;
+}
+
+.rush-hud-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.rush-hud-time {
+  color: #ffc72c;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rush-hud-time.danger {
+  color: #f87171;
+  animation: rushPulse 0.6s infinite alternate;
+}
+
+@keyframes rushPulse {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
+
+.rush-hud-combo {
+  color: #34d399;
+}
+
+.rush-hud-hearts {
+  color: #fb7185;
+  letter-spacing: 1px;
+}
+
+.rush-toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #111827;
+  color: #ffc72c;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.rush-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(6px);
+}
