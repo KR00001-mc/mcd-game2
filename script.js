@@ -5,8 +5,6 @@
   const STORAGE_KEY_LAST_ACTIVE = "mcd_kitchen_last_active_v1";
   const STORAGE_KEY_STUDY_CHECKS = "mcd_kitchen_study_checks_v1";
   const STORAGE_KEY_RUSH_BEST_PREFIX = "mcd_kitchen_rush_best_user_";
-  const RUSH_INITIAL_TIME = 90; // 制限時間90秒
-  const RUSH_MAX_LIVES = 3;     // ライフ3つ
   const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
   const ADMIN_PASS = "197107";
   const ADMIN_SHEET_URL = "https://docs.google.com/spreadsheets/d/1zVrJH6fX9nBimHYlcc_eExBd3yzW4y_lviB2EVcjgLk/edit?gid=0#gid=0";
@@ -37,6 +35,79 @@
     "和田康佑"
   ];
 
+  const GAME_MODES = [
+    {
+      id: "endless_easy",
+      stars: "★☆☆☆☆",
+      name: "じっくりノーミス",
+      desc: "時間制限なし・ガイドON・ミスで終了",
+      initialTime: null,
+      lives: 1,
+      forceAssist: true,
+      targetOrders: null,
+      scoreMode: true,
+      maxMultiplier: 2.0,
+      speedBonusSec: 0,
+      cardClass: ""
+    },
+    {
+      id: "speedrun_5",
+      stars: "★★☆☆☆",
+      name: "5品スピードラン",
+      desc: "ランダム5品を最速で提供・ガイドOFF",
+      initialTime: null,
+      lives: 99,
+      forceAssist: false,
+      targetOrders: 5,
+      scoreMode: false,
+      maxMultiplier: 1.0,
+      speedBonusSec: 0,
+      cardClass: ""
+    },
+    {
+      id: "rush_90",
+      stars: "★★★☆☆",
+      name: "ピークタイム・ラッシュ",
+      desc: "90秒・ライフ3・ガイドON・+5秒ボーナス",
+      initialTime: 90,
+      lives: 3,
+      forceAssist: true,
+      targetOrders: null,
+      scoreMode: true,
+      maxMultiplier: 3.0,
+      speedBonusSec: 5,
+      cardClass: ""
+    },
+    {
+      id: "rush_hard",
+      stars: "★★★★☆",
+      name: "ノーガイド・ラッシュ",
+      desc: "75秒・ライフ2・ガイド完全OFF",
+      initialTime: 75,
+      lives: 2,
+      forceAssist: false,
+      targetOrders: null,
+      scoreMode: true,
+      maxMultiplier: 3.5,
+      speedBonusSec: 4,
+      cardClass: "gm-hard"
+    },
+    {
+      id: "sudden_death",
+      stars: "★★★★★",
+      name: "サドンデス（神の領域）",
+      desc: "1ミス即終了・ガイドOFF・倍率MAX4倍",
+      initialTime: null,
+      lives: 1,
+      forceAssist: false,
+      targetOrders: null,
+      scoreMode: true,
+      maxMultiplier: 4.0,
+      speedBonusSec: 0,
+      cardClass: "gm-god"
+    }
+  ];
+
   const BUN_TYPES = {
     muffin: { id: "muffin", name: "イングリッシュマフィン", surface: "bun-surface-muffin" },
     griddle: { id: "griddle", name: "マックグリドルバンズ", surface: "bun-surface-griddle" },
@@ -49,30 +120,10 @@
   };
 
   const LAYOUT_CONFIGS = {
-    h_heel_left: {
-      orientation: "horizontal",
-      slots: ["heel", "crown"],
-      posLabels: ["左", "右"],
-      summary: "左[ヒール] / 右[クラウン]"
-    },
-    h_crown_left: {
-      orientation: "horizontal",
-      slots: ["crown", "heel"],
-      posLabels: ["左", "右"],
-      summary: "左[クラウン] / 右[ヒール]"
-    },
-    h_bigmac: {
-      orientation: "horizontal",
-      slots: ["crown", "club", "heel"],
-      posLabels: ["左", "中央", "右"],
-      summary: "左[クラウン] / 中[クラブ] / 右[ヒール]"
-    },
-    v_heel_top: {
-      orientation: "vertical",
-      slots: ["heel", "crown"],
-      posLabels: ["上", "下"],
-      summary: "上[ヒール] / 下[クラウン]"
-    }
+    h_heel_left: { orientation: "horizontal", slots: ["heel", "crown"], posLabels: ["左", "右"], summary: "左[ヒール] / 右[クラウン]" },
+    h_crown_left: { orientation: "horizontal", slots: ["crown", "heel"], posLabels: ["左", "右"], summary: "左[クラウン] / 右[ヒール]" },
+    h_bigmac: { orientation: "horizontal", slots: ["crown", "club", "heel"], posLabels: ["左", "中央", "右"], summary: "左[クラウン] / 中[クラブ] / 右[ヒール]" },
+    v_heel_top: { orientation: "vertical", slots: ["heel", "crown"], posLabels: ["上", "下"], summary: "上[ヒール] / 下[クラウン]" }
   };
 
   const HEAT_TYPES = {
@@ -168,16 +219,7 @@
 
   const RECIPES = [
     {
-      id: "bf_sausage",
-      shift: "morning",
-      category: "マフィン",
-      name: "ソーセージマフィン",
-      kvs: "ソーセージ",
-      bun: "muffin",
-      layoutType: "h_heel_left",
-      heat: "toast",
-      wrap: "wrap_muffin",
-      targetTime: 12,
+      id: "bf_sausage", shift: "morning", category: "マフィン", name: "ソーセージマフィン", kvs: "ソーセージ", bun: "muffin", layoutType: "h_heel_left", heat: "toast", wrap: "wrap_muffin", targetTime: 12,
       steps: [
         { type: "place", item: "cheese", target: "heel", label: "[ヒール(左)] スライスチーズ 1枚" },
         { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール(左)] ソーセージパティ 1枚" },
@@ -185,16 +227,7 @@
       ]
     },
     {
-      id: "bf_em",
-      shift: "morning",
-      category: "マフィン",
-      name: "エッグマックマフィン",
-      kvs: "EM",
-      bun: "muffin",
-      layoutType: "h_heel_left",
-      heat: "toast",
-      wrap: "wrap_muffin",
-      targetTime: 14,
+      id: "bf_em", shift: "morning", category: "マフィン", name: "エッグマックマフィン", kvs: "EM", bun: "muffin", layoutType: "h_heel_left", heat: "toast", wrap: "wrap_muffin", targetTime: 14,
       steps: [
         { type: "place", item: "cheese", target: "heel", label: "[ヒール(左)] スライスチーズ 1枚" },
         { type: "place", item: "egg", target: "heel", label: "[ヒール(左)] ラウンドエッグ 1個" },
@@ -203,16 +236,7 @@
       ]
     },
     {
-      id: "bf_sem",
-      shift: "morning",
-      category: "マフィン",
-      name: "ソーセージエッグマックマフィン",
-      kvs: "SEM",
-      bun: "muffin",
-      layoutType: "h_heel_left",
-      heat: "toast",
-      wrap: "wrap_muffin",
-      targetTime: 14,
+      id: "bf_sem", shift: "morning", category: "マフィン", name: "ソーセージエッグマックマフィン", kvs: "SEM", bun: "muffin", layoutType: "h_heel_left", heat: "toast", wrap: "wrap_muffin", targetTime: 14,
       steps: [
         { type: "place", item: "cheese", target: "heel", label: "[ヒール(左)] スライスチーズ 1枚" },
         { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール(左)] ソーセージパティ 1枚" },
@@ -221,16 +245,7 @@
       ]
     },
     {
-      id: "bf_mega",
-      shift: "morning",
-      category: "マフィン",
-      name: "メガマフィン",
-      kvs: "メガマフィン",
-      bun: "muffin",
-      layoutType: "h_heel_left",
-      heat: "toast",
-      wrap: "wrap_mega",
-      targetTime: 18,
+      id: "bf_mega", shift: "morning", category: "マフィン", name: "メガマフィン", kvs: "メガマフィン", bun: "muffin", layoutType: "h_heel_left", heat: "toast", wrap: "wrap_mega", targetTime: 18,
       steps: [
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(右)] ケチャップ 1ショット" },
         { type: "place", item: "bacon", target: "crown", label: "[クラウン(右)] スモークベーコン 1枚" },
@@ -242,16 +257,7 @@
       ]
     },
     {
-      id: "bf_chicken_mf",
-      shift: "morning",
-      category: "マフィン",
-      name: "チキンマックマフィン",
-      kvs: "チキン MF",
-      bun: "muffin",
-      layoutType: "h_heel_left",
-      heat: "toast",
-      wrap: "wrap_chicken_mf",
-      targetTime: 14,
+      id: "bf_chicken_mf", shift: "morning", category: "マフィン", name: "チキンマックマフィン", kvs: "チキン MF", bun: "muffin", layoutType: "h_heel_left", heat: "toast", wrap: "wrap_chicken_mf", targetTime: 14,
       steps: [
         { type: "place", item: "sweet_lemon", target: "heel", label: "[ヒール(左)] Mスイートレモンソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "heel", label: "[ヒール(左)] スライスレタス 9g" },
@@ -260,32 +266,14 @@
       ]
     },
     {
-      id: "bf_griddle_s",
-      shift: "morning",
-      category: "グリドル",
-      name: "マックグリドル ソーセージ",
-      kvs: "グリ ソーセージ",
-      bun: "griddle",
-      layoutType: "h_heel_left",
-      heat: "toast",
-      wrap: "wrap_griddle",
-      targetTime: 11,
+      id: "bf_griddle_s", shift: "morning", category: "グリドル", name: "マックグリドル ソーセージ", kvs: "グリ ソーセージ", bun: "griddle", layoutType: "h_heel_left", heat: "toast", wrap: "wrap_griddle", targetTime: 11,
       steps: [
         { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール(左)] ソーセージパティ 1枚" },
         { type: "close", source: "crown", target: "heel", label: "[仕上げ] クラウン(右)をヒール(左)にのせる" }
       ]
     },
     {
-      id: "bf_griddle_se",
-      shift: "morning",
-      category: "グリドル",
-      name: "マックグリドル ソーセージ＆エッグ",
-      kvs: "グリ SE",
-      bun: "griddle",
-      layoutType: "h_heel_left",
-      heat: "toast",
-      wrap: "wrap_griddle",
-      targetTime: 14,
+      id: "bf_griddle_se", shift: "morning", category: "グリドル", name: "マックグリドル ソーセージ＆エッグ", kvs: "グリ SE", bun: "griddle", layoutType: "h_heel_left", heat: "toast", wrap: "wrap_griddle", targetTime: 14,
       steps: [
         { type: "place", item: "cheese", target: "heel", label: "[ヒール(左)] スライスチーズ 1枚" },
         { type: "place", item: "sausage_patty", target: "heel", label: "[ヒール(左)] ソーセージパティ 1枚" },
@@ -294,16 +282,7 @@
       ]
     },
     {
-      id: "bf_griddle_be",
-      shift: "morning",
-      category: "グリドル",
-      name: "マックグリドル ベーコン＆エッグ",
-      kvs: "グリ ベーコン E",
-      bun: "griddle",
-      layoutType: "h_heel_left",
-      heat: "toast",
-      wrap: "wrap_griddle",
-      targetTime: 14,
+      id: "bf_griddle_be", shift: "morning", category: "グリドル", name: "マックグリドル ベーコン＆エッグ", kvs: "グリ ベーコン E", bun: "griddle", layoutType: "h_heel_left", heat: "toast", wrap: "wrap_griddle", targetTime: 14,
       steps: [
         { type: "place", item: "cheese", target: "heel", label: "[ヒール(左)] スライスチーズ 1枚" },
         { type: "place", item: "bacon", target: "heel", label: "[ヒール(左)] スモークベーコン 1枚" },
@@ -312,16 +291,7 @@
       ]
     },
     {
-      id: "bf_bacon_egg",
-      shift: "morning",
-      category: "サンド・その他",
-      name: "ベーコンエッグマックサンド",
-      kvs: "ベーコンエッグ",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "steam",
-      wrap: "wrap_bacon_egg",
-      targetTime: 15,
+      id: "bf_bacon_egg", shift: "morning", category: "サンド・その他", name: "ベーコンエッグマックサンド", kvs: "ベーコンエッグ", bun: "regular", layoutType: "h_crown_left", heat: "steam", wrap: "wrap_bacon_egg", targetTime: 15,
       steps: [
         { type: "place", item: "bacon", target: "crown", label: "[クラウン(左)] スモークベーコン 1枚" },
         { type: "place", item: "cheese", target: "crown", label: "[クラウン(左)] スライスチーズ 1枚" },
@@ -330,16 +300,7 @@
       ]
     },
     {
-      id: "bf_fof",
-      shift: "morning",
-      category: "サンド・その他",
-      name: "フィレオフィッシュ",
-      kvs: "FOF",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "steam",
-      wrap: "box_fof",
-      targetTime: 14,
+      id: "bf_fof", shift: "morning", category: "サンド・その他", name: "フィレオフィッシュ", kvs: "FOF", bun: "regular", layoutType: "h_crown_left", heat: "steam", wrap: "box_fof", targetTime: 14,
       steps: [
         { type: "place", item: "tartar", target: "crown", label: "[クラウン(左)] タルタルソース 1ショット" },
         { type: "place", item: "half_cheese", target: "heel", label: "[ヒール(右)] ハーフチーズ 1枚" },
@@ -348,16 +309,7 @@
       ]
     },
     {
-      id: "bf_gracoro",
-      shift: "morning",
-      category: "サンド・その他",
-      name: "グラコロ",
-      kvs: "グラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro",
-      targetTime: 16,
+      id: "bf_gracoro", shift: "morning", category: "サンド・その他", name: "グラコロ", kvs: "グラコロ", bun: "gracoro", layoutType: "h_heel_left", heat: "steam", wrap: "wrap_gracoro", targetTime: 16,
       steps: [
         { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
         { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
@@ -367,16 +319,7 @@
       ]
     },
     {
-      id: "bf_gracoro_onion",
-      shift: "morning",
-      category: "サンド・その他",
-      name: "とろ〜りオニオングラタン風グラコロ",
-      kvs: "オニオングラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro_onion",
-      targetTime: 18,
+      id: "bf_gracoro_onion", shift: "morning", category: "サンド・その他", name: "とろ〜りオニオングラタン風グラコロ", kvs: "オニオングラコロ", bun: "gracoro", layoutType: "h_heel_left", heat: "steam", wrap: "wrap_gracoro_onion", targetTime: 18,
       steps: [
         { type: "place", item: "cheese_sauce", target: "crown", label: "[クラウン(右)] チーズソース 1ショット" },
         { type: "place", item: "onion_gratin", target: "crown", label: "[クラウン(右)] オニオングラタンフィリング すりきり1杯" },
@@ -387,16 +330,7 @@
       ]
     },
     {
-      id: "day_hb",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "ハンバーガー",
-      kvs: "HB",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_hb",
-      targetTime: 15,
+      id: "day_hb", shift: "day", category: "レギュラー・定番", name: "ハンバーガー", kvs: "HB", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_hb", targetTime: 15,
       steps: [
         { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
@@ -407,16 +341,7 @@
       ]
     },
     {
-      id: "day_cb",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "チーズバーガー",
-      kvs: "チーズB",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_cb",
-      targetTime: 16,
+      id: "day_cb", shift: "day", category: "レギュラー・定番", name: "チーズバーガー", kvs: "チーズB", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_cb", targetTime: 16,
       steps: [
         { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
@@ -428,16 +353,7 @@
       ]
     },
     {
-      id: "day_dcb",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "ダブルチーズバーガー",
-      kvs: "DCB",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_dcb",
-      targetTime: 19,
+      id: "day_dcb", shift: "day", category: "レギュラー・定番", name: "ダブルチーズバーガー", kvs: "DCB", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_dcb", targetTime: 19,
       steps: [
         { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
@@ -451,16 +367,7 @@
       ]
     },
     {
-      id: "day_eguchi",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "エグチ（エッグチーズバーガー）",
-      kvs: "エグチ",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_eguchi",
-      targetTime: 18,
+      id: "day_eguchi", shift: "day", category: "レギュラー・定番", name: "エグチ（エッグチーズバーガー）", kvs: "エグチ", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_eguchi", targetTime: 18,
       steps: [
         { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
@@ -473,16 +380,7 @@
       ]
     },
     {
-      id: "day_blb",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "ベーコンレタスバーガー",
-      kvs: "BLB",
-      bun: "sesame",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_blb",
-      targetTime: 18,
+      id: "day_blb", shift: "day", category: "レギュラー・定番", name: "ベーコンレタスバーガー", kvs: "BLB", bun: "sesame", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_blb", targetTime: 18,
       steps: [
         { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
         { type: "place", item: "onion", target: "crown", label: "[クラウン(左)] オニオン 3.5g" },
@@ -494,16 +392,7 @@
       ]
     },
     {
-      id: "day_bigmac",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "ビッグマック",
-      kvs: "BIGMAC",
-      bun: "bigmac",
-      layoutType: "h_bigmac",
-      heat: "toast",
-      wrap: "box_bigmac",
-      targetTime: 24,
+      id: "day_bigmac", shift: "day", category: "レギュラー・定番", name: "ビッグマック", kvs: "BIGMAC", bun: "bigmac", layoutType: "h_bigmac", heat: "toast", wrap: "box_bigmac", targetTime: 24,
       steps: [
         { type: "place", item: "bigmac_sauce", target: "heel", label: "[ヒール(右)] ビッグマックソース 1ショット" },
         { type: "place", item: "bigmac_sauce", target: "club", label: "[クラブ(中)] ビッグマックソース 1ショット" },
@@ -520,16 +409,7 @@
       ]
     },
     {
-      id: "day_tmb",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "てりやきマックバーガー",
-      kvs: "TMB",
-      bun: "sesame",
-      layoutType: "v_heel_top",
-      heat: "steam",
-      wrap: "wrap_tmb",
-      targetTime: 18,
+      id: "day_tmb", shift: "day", category: "レギュラー・定番", name: "てりやきマックバーガー", kvs: "TMB", bun: "sesame", layoutType: "v_heel_top", heat: "steam", wrap: "wrap_tmb", targetTime: 18,
       steps: [
         { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(下)] Mスイートレモンソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(下)] スライスレタス 14g" },
@@ -540,16 +420,7 @@
       ]
     },
     {
-      id: "day_mcpork",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "マックポーク",
-      kvs: "Mポーク",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_mcpork",
-      targetTime: 15,
+      id: "day_mcpork", shift: "day", category: "レギュラー・定番", name: "マックポーク", kvs: "Mポーク", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_mcpork", targetTime: 15,
       steps: [
         { type: "place", item: "garlic_pepper", target: "crown", label: "[クラウン(左)] ガーリックペッパーソース 1ショット" },
         { type: "place", item: "shred_lettuce", target: "crown", label: "[クラウン(左)] シュレッドレタス 14g" },
@@ -558,16 +429,7 @@
       ]
     },
     {
-      id: "day_mcchicken",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "マックチキン",
-      kvs: "Mチキン",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_mcchicken",
-      targetTime: 15,
+      id: "day_mcchicken", shift: "day", category: "レギュラー・定番", name: "マックチキン", kvs: "Mチキン", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_mcchicken", targetTime: 15,
       steps: [
         { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(左)] Mスイートレモンソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
@@ -576,16 +438,7 @@
       ]
     },
     {
-      id: "day_zakuzaku",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "ザクザクジューシーマック",
-      kvs: "ザクザクCKN",
-      bun: "sesame",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_zakuzaku",
-      targetTime: 15,
+      id: "day_zakuzaku", shift: "day", category: "レギュラー・定番", name: "ザクザクジューシーマック", kvs: "ザクザクCKN", bun: "sesame", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_zakuzaku", targetTime: 15,
       steps: [
         { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
@@ -594,16 +447,7 @@
       ]
     },
     {
-      id: "day_spicy_zaku",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "スパイシーザクザクジューシーマック",
-      kvs: "スパイシーCKN",
-      bun: "sesame",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_spicy_zaku",
-      targetTime: 15,
+      id: "day_spicy_zaku", shift: "day", category: "レギュラー・定番", name: "スパイシーザクザクジューシーマック", kvs: "スパイシーCKN", bun: "sesame", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_spicy_zaku", targetTime: 15,
       steps: [
         { type: "place", item: "spicy_sauce", target: "crown", label: "[クラウン(左)] スパイシーソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
@@ -612,16 +456,7 @@
       ]
     },
     {
-      id: "day_teri_ckn",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "てりやきチキンジューシーマック",
-      kvs: "テリCKN",
-      bun: "sesame",
-      layoutType: "v_heel_top",
-      heat: "steam",
-      wrap: "wrap_teri_ckn",
-      targetTime: 18,
+      id: "day_teri_ckn", shift: "day", category: "レギュラー・定番", name: "てりやきチキンジューシーマック", kvs: "テリCKN", bun: "sesame", layoutType: "v_heel_top", heat: "steam", wrap: "wrap_teri_ckn", targetTime: 18,
       steps: [
         { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(下)] Mスイートレモンソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(下)] スライスレタス 14g" },
@@ -632,16 +467,7 @@
       ]
     },
     {
-      id: "day_ebifile",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "えびフィレオ",
-      kvs: "エビフィレオ",
-      bun: "sesame",
-      layoutType: "h_crown_left",
-      heat: "steam",
-      wrap: "wrap_ebifile",
-      targetTime: 15,
+      id: "day_ebifile", shift: "day", category: "レギュラー・定番", name: "えびフィレオ", kvs: "エビフィレオ", bun: "sesame", layoutType: "h_crown_left", heat: "steam", wrap: "wrap_ebifile", targetTime: 15,
       steps: [
         { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
@@ -650,16 +476,7 @@
       ]
     },
     {
-      id: "day_fof",
-      shift: "day",
-      category: "レギュラー・定番",
-      name: "フィレオフィッシュ",
-      kvs: "FOF",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "steam",
-      wrap: "box_fof",
-      targetTime: 14,
+      id: "day_fof", shift: "day", category: "レギュラー・定番", name: "フィレオフィッシュ", kvs: "FOF", bun: "regular", layoutType: "h_crown_left", heat: "steam", wrap: "box_fof", targetTime: 14,
       steps: [
         { type: "place", item: "tartar", target: "crown", label: "[クラウン(左)] タルタルソース 1ショット" },
         { type: "place", item: "half_cheese", target: "heel", label: "[ヒール(右)] ハーフチーズ 1枚" },
@@ -668,16 +485,7 @@
       ]
     },
     {
-      id: "day_samurai_egg",
-      shift: "day",
-      category: "サムライマック",
-      name: "炙り醤油風 たまごベーコン肉厚ビーフ",
-      kvs: "タマゴベーコン",
-      bun: "poppy",
-      layoutType: "v_heel_top",
-      heat: "toast",
-      wrap: "wrap_samurai_egg",
-      targetTime: 20,
+      id: "day_samurai_egg", shift: "day", category: "サムライマック", name: "炙り醤油風 たまごベーコン肉厚ビーフ", kvs: "タマゴベーコン", bun: "poppy", layoutType: "v_heel_top", heat: "toast", wrap: "wrap_samurai_egg", targetTime: 20,
       steps: [
         { type: "place", item: "aburi_soy", target: "crown", label: "[クラウン(下)] 炙り醤油風ソース 2ショット" },
         { type: "place", item: "onion", target: "crown", label: "[クラウン(下)] オニオン 3.5g" },
@@ -690,16 +498,7 @@
       ]
     },
     {
-      id: "day_samurai_dbl",
-      shift: "day",
-      category: "サムライマック",
-      name: "炙り醤油風 ダブル肉厚ビーフ",
-      kvs: "アブリダブル",
-      bun: "poppy",
-      layoutType: "v_heel_top",
-      heat: "toast",
-      wrap: "wrap_samurai_dbl",
-      targetTime: 19,
+      id: "day_samurai_dbl", shift: "day", category: "サムライマック", name: "炙り醤油風 ダブル肉厚ビーフ", kvs: "アブリダブル", bun: "poppy", layoutType: "v_heel_top", heat: "toast", wrap: "wrap_samurai_dbl", targetTime: 19,
       steps: [
         { type: "place", item: "aburi_soy", target: "crown", label: "[クラウン(下)] 炙り醤油風ソース 2ショット" },
         { type: "place", item: "onion", target: "crown", label: "[クラウン(下)] オニオン 3.5g" },
@@ -711,16 +510,7 @@
       ]
     },
     {
-      id: "day_samurai_tpl",
-      shift: "day",
-      category: "サムライマック",
-      name: "炙り醤油風 トリプル肉厚ビーフ",
-      kvs: "トリプル-サムライ",
-      bun: "poppy",
-      layoutType: "v_heel_top",
-      heat: "toast",
-      wrap: "wrap_samurai_tpl",
-      targetTime: 22,
+      id: "day_samurai_tpl", shift: "day", category: "サムライマック", name: "炙り醤油風 トリプル肉厚ビーフ", kvs: "トリプル-サムライ", bun: "poppy", layoutType: "v_heel_top", heat: "toast", wrap: "wrap_samurai_tpl", targetTime: 22,
       steps: [
         { type: "place", item: "aburi_soy", target: "crown", label: "[クラウン(下)] 炙り醤油風ソース 2ショット" },
         { type: "place", item: "onion", target: "crown", label: "[クラウン(下)] オニオン 3.5g" },
@@ -732,16 +522,7 @@
       ]
     },
     {
-      id: "day_gracoro",
-      shift: "day",
-      category: "新メニュー・期間限定",
-      name: "グラコロ",
-      kvs: "グラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro",
-      targetTime: 16,
+      id: "day_gracoro", shift: "day", category: "新メニュー・期間限定", name: "グラコロ", kvs: "グラコロ", bun: "gracoro", layoutType: "h_heel_left", heat: "steam", wrap: "wrap_gracoro", targetTime: 16,
       steps: [
         { type: "place", item: "egg_sauce", target: "heel", label: "[ヒール(左)] タマゴソース 1ショット" },
         { type: "place", item: "slice_cabbage", target: "heel", label: "[ヒール(左)] スライスキャベツ 10g" },
@@ -751,16 +532,7 @@
       ]
     },
     {
-      id: "day_gracoro_onion",
-      shift: "day",
-      category: "新メニュー・期間限定",
-      name: "とろ〜りオニオングラタン風グラコロ",
-      kvs: "オニオングラコロ",
-      bun: "gracoro",
-      layoutType: "h_heel_left",
-      heat: "steam",
-      wrap: "wrap_gracoro_onion",
-      targetTime: 18,
+      id: "day_gracoro_onion", shift: "day", category: "新メニュー・期間限定", name: "とろ〜りオニオングラタン風グラコロ", kvs: "オニオングラコロ", bun: "gracoro", layoutType: "h_heel_left", heat: "steam", wrap: "wrap_gracoro_onion", targetTime: 18,
       steps: [
         { type: "place", item: "cheese_sauce", target: "crown", label: "[クラウン(右)] チーズソース 1ショット" },
         { type: "place", item: "onion_gratin", target: "crown", label: "[クラウン(右)] オニオングラタンフィリング すりきり1杯" },
@@ -771,16 +543,7 @@
       ]
     },
     {
-      id: "day_kokutaru",
-      shift: "day",
-      category: "新メニュー・期間限定",
-      name: "コク旨たまごタルタル ジューシーチキン",
-      kvs: "コクタルーチキン",
-      bun: "w_sesame",
-      layoutType: "v_heel_top",
-      heat: "toast",
-      wrap: "wrap_kokutaru",
-      targetTime: 18,
+      id: "day_kokutaru", shift: "day", category: "新メニュー・期間限定", name: "コク旨たまごタルタル ジューシーチキン", kvs: "コクタルーチキン", bun: "w_sesame", layoutType: "v_heel_top", heat: "toast", wrap: "wrap_kokutaru", targetTime: 18,
       steps: [
         { type: "place", item: "aburi_soy", target: "crown", label: "[クラウン(下)] 炙り醤油風ソース 1ショット" },
         { type: "place", item: "tamago_tartar", target: "crown", label: "[クラウン(下)] たまごタルタル風フィリング すりきり1杯" },
@@ -790,16 +553,7 @@
       ]
     },
     {
-      id: "day_c_dbl_tmb",
-      shift: "day",
-      category: "新メニュー・期間限定",
-      name: "チーズダブルてりやき",
-      kvs: "CダブルTMB",
-      bun: "w_sesame",
-      layoutType: "v_heel_top",
-      heat: "toast",
-      wrap: "wrap_c_dbl_tmb",
-      targetTime: 24,
+      id: "day_c_dbl_tmb", shift: "day", category: "新メニュー・期間限定", name: "チーズダブルてりやき", kvs: "CダブルTMB", bun: "w_sesame", layoutType: "v_heel_top", heat: "toast", wrap: "wrap_c_dbl_tmb", targetTime: 24,
       steps: [
         { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(下)] Mスイートレモンソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(下)] スライスレタス 14g" },
@@ -814,16 +568,7 @@
       ]
     },
     {
-      id: "day_potebeef",
-      shift: "day",
-      category: "新メニュー・期間限定",
-      name: "ザク切りポテト＆肉厚ビーフ 炭火焼き風焦がしたまねぎ",
-      kvs: "ポテビーフ",
-      bun: "w_sesame",
-      layoutType: "v_heel_top",
-      heat: "toast",
-      wrap: "wrap_potebeef",
-      targetTime: 20,
+      id: "day_potebeef", shift: "day", category: "新メニュー・期間限定", name: "ザク切りポテト＆肉厚ビーフ 炭火焼き風焦がしたまねぎ", kvs: "ポテビーフ", bun: "w_sesame", layoutType: "v_heel_top", heat: "toast", wrap: "wrap_potebeef", targetTime: 20,
       steps: [
         { type: "place", item: "charcoal_onion_sauce", target: "heel", label: "[ヒール(上)] 炭火焼き風焦がしたまねぎソース 1ショット" },
         { type: "place", item: "wafu_mayo", target: "crown", label: "[クラウン(下)] 和風マヨソース 1ショット" },
@@ -834,16 +579,7 @@
       ]
     },
     {
-      id: "day_bai_potebeef",
-      shift: "day",
-      category: "新メニュー・期間限定",
-      name: "ザク切りポテト＆ダブル肉厚ビーフ 炭火焼き風焦がしたまねぎ",
-      kvs: "バイーポテビーフ",
-      bun: "w_sesame",
-      layoutType: "v_heel_top",
-      heat: "toast",
-      wrap: "wrap_bai_potebeef",
-      targetTime: 22,
+      id: "day_bai_potebeef", shift: "day", category: "新メニュー・期間限定", name: "ザク切りポテト＆ダブル肉厚ビーフ 炭火焼き風焦がしたまねぎ", kvs: "バイーポテビーフ", bun: "w_sesame", layoutType: "v_heel_top", heat: "toast", wrap: "wrap_bai_potebeef", targetTime: 22,
       steps: [
         { type: "place", item: "charcoal_onion_sauce", target: "heel", label: "[ヒール(上)] 炭火焼き風焦がしたまねぎソース 1ショット" },
         { type: "place", item: "wafu_mayo", target: "crown", label: "[クラウン(下)] 和風マヨソース 1ショット" },
@@ -855,16 +591,7 @@
       ]
     },
     {
-      id: "day_bai_tmb",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍てりやきマックバーガー",
-      kvs: "倍TMB",
-      bun: "sesame",
-      layoutType: "v_heel_top",
-      heat: "steam",
-      wrap: "wrap_tmb",
-      targetTime: 23,
+      id: "day_bai_tmb", shift: "day", category: "倍マック（夜）", name: "倍てりやきマックバーガー", kvs: "倍TMB", bun: "sesame", layoutType: "v_heel_top", heat: "steam", wrap: "wrap_tmb", targetTime: 23,
       steps: [
         { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(下)] Mスイートレモンソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(下)] スライスレタス 14g" },
@@ -878,16 +605,7 @@
       ]
     },
     {
-      id: "day_bai_dcb",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍ダブルチーズバーガー",
-      kvs: "倍DCB",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_dcb",
-      targetTime: 22,
+      id: "day_bai_dcb", shift: "day", category: "倍マック（夜）", name: "倍ダブルチーズバーガー", kvs: "倍DCB", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_dcb", targetTime: 22,
       steps: [
         { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
@@ -903,16 +621,7 @@
       ]
     },
     {
-      id: "day_bai_zakuzaku",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍ザクザクジューシーマック",
-      kvs: "倍ザクザクCKN",
-      bun: "sesame",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_zakuzaku",
-      targetTime: 17,
+      id: "day_bai_zakuzaku", shift: "day", category: "倍マック（夜）", name: "倍ザクザクジューシーマック", kvs: "倍ザクザクCKN", bun: "sesame", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_zakuzaku", targetTime: 17,
       steps: [
         { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
@@ -922,16 +631,7 @@
       ]
     },
     {
-      id: "day_bai_teri_ckn",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍てりやきチキンジューシーマック",
-      kvs: "倍テリCKN",
-      bun: "sesame",
-      layoutType: "v_heel_top",
-      heat: "steam",
-      wrap: "wrap_teri_ckn",
-      targetTime: 23,
+      id: "day_bai_teri_ckn", shift: "day", category: "倍マック（夜）", name: "倍てりやきチキンジューシーマック", kvs: "倍テリCKN", bun: "sesame", layoutType: "v_heel_top", heat: "steam", wrap: "wrap_teri_ckn", targetTime: 23,
       steps: [
         { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(下)] Mスイートレモンソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(下)] スライスレタス 14g" },
@@ -945,16 +645,7 @@
       ]
     },
     {
-      id: "day_bai_spicy_zaku",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍スパイシーザクザクジューシーマック",
-      kvs: "倍スパイシーCKN",
-      bun: "sesame",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_spicy_zaku",
-      targetTime: 17,
+      id: "day_bai_spicy_zaku", shift: "day", category: "倍マック（夜）", name: "倍スパイシーザクザクジューシーマック", kvs: "倍スパイシーCKN", bun: "sesame", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_spicy_zaku", targetTime: 17,
       steps: [
         { type: "place", item: "spicy_sauce", target: "crown", label: "[クラウン(左)] スパイシーソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
@@ -964,16 +655,7 @@
       ]
     },
     {
-      id: "day_bai_bigmac",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍ビッグマック",
-      kvs: "倍BIGMAC",
-      bun: "bigmac",
-      layoutType: "h_bigmac",
-      heat: "toast",
-      wrap: "box_bigmac",
-      targetTime: 27,
+      id: "day_bai_bigmac", shift: "day", category: "倍マック（夜）", name: "倍ビッグマック", kvs: "倍BIGMAC", bun: "bigmac", layoutType: "h_bigmac", heat: "toast", wrap: "box_bigmac", targetTime: 27,
       steps: [
         { type: "place", item: "bigmac_sauce", target: "heel", label: "[ヒール(右)] ビッグマックソース 1ショット" },
         { type: "place", item: "bigmac_sauce", target: "club", label: "[クラブ(中)] ビッグマックソース 1ショット" },
@@ -992,16 +674,7 @@
       ]
     },
     {
-      id: "day_bai_fof",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍フィレオフィッシュ",
-      kvs: "倍FOF",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "steam",
-      wrap: "box_fof",
-      targetTime: 16,
+      id: "day_bai_fof", shift: "day", category: "倍マック（夜）", name: "倍フィレオフィッシュ", kvs: "倍FOF", bun: "regular", layoutType: "h_crown_left", heat: "steam", wrap: "box_fof", targetTime: 16,
       steps: [
         { type: "place", item: "tartar", target: "crown", label: "[クラウン(左)] タルタルソース 1ショット" },
         { type: "place", item: "half_cheese", target: "heel", label: "[ヒール(右)] ハーフチーズ 1枚" },
@@ -1011,16 +684,7 @@
       ]
     },
     {
-      id: "day_bai_blb",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍ベーコンレタスバーガー",
-      kvs: "倍BLB",
-      bun: "sesame",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_blb",
-      targetTime: 20,
+      id: "day_bai_blb", shift: "day", category: "倍マック（夜）", name: "倍ベーコンレタスバーガー", kvs: "倍BLB", bun: "sesame", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_blb", targetTime: 20,
       steps: [
         { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
         { type: "place", item: "onion", target: "crown", label: "[クラウン(左)] オニオン 3.5g" },
@@ -1033,16 +697,7 @@
       ]
     },
     {
-      id: "day_bai_ebifile",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍えびフィレオ",
-      kvs: "倍エビフィレオ",
-      bun: "sesame",
-      layoutType: "h_crown_left",
-      heat: "steam",
-      wrap: "wrap_ebifile",
-      targetTime: 17,
+      id: "day_bai_ebifile", shift: "day", category: "倍マック（夜）", name: "倍えびフィレオ", kvs: "倍エビフィレオ", bun: "sesame", layoutType: "h_crown_left", heat: "steam", wrap: "wrap_ebifile", targetTime: 17,
       steps: [
         { type: "place", item: "mustard_pepper", target: "crown", label: "[クラウン(左)] マスタードペッパー 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
@@ -1052,16 +707,7 @@
       ]
     },
     {
-      id: "day_bai_mcpork",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍マックポーク",
-      kvs: "倍Mポーク",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_mcpork",
-      targetTime: 17,
+      id: "day_bai_mcpork", shift: "day", category: "倍マック（夜）", name: "倍マックポーク", kvs: "倍Mポーク", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_mcpork", targetTime: 17,
       steps: [
         { type: "place", item: "garlic_pepper", target: "crown", label: "[クラウン(左)] ガーリックペッパーソース 1ショット" },
         { type: "place", item: "shred_lettuce", target: "crown", label: "[クラウン(左)] シュレッドレタス 14g" },
@@ -1071,16 +717,7 @@
       ]
     },
     {
-      id: "day_bai_mcchicken",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍マックチキン",
-      kvs: "倍Mチキン",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_mcchicken",
-      targetTime: 17,
+      id: "day_bai_mcchicken", shift: "day", category: "倍マック（夜）", name: "倍マックチキン", kvs: "倍Mチキン", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_mcchicken", targetTime: 17,
       steps: [
         { type: "place", item: "sweet_lemon", target: "crown", label: "[クラウン(左)] Mスイートレモンソース 1ショット" },
         { type: "place", item: "slice_lettuce", target: "crown", label: "[クラウン(左)] スライスレタス 14g" },
@@ -1090,16 +727,7 @@
       ]
     },
     {
-      id: "day_bai_eguchi",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍エッグチーズバーガー",
-      kvs: "倍エグチ",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_eguchi",
-      targetTime: 20,
+      id: "day_bai_eguchi", shift: "day", category: "倍マック（夜）", name: "倍エッグチーズバーガー", kvs: "倍エグチ", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_eguchi", targetTime: 20,
       steps: [
         { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
@@ -1113,16 +741,7 @@
       ]
     },
     {
-      id: "day_bai_hb",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍ハンバーガー",
-      kvs: "倍HB",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_hb",
-      targetTime: 17,
+      id: "day_bai_hb", shift: "day", category: "倍マック（夜）", name: "倍ハンバーガー", kvs: "倍HB", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_hb", targetTime: 17,
       steps: [
         { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
@@ -1134,16 +753,7 @@
       ]
     },
     {
-      id: "day_bai_cb",
-      shift: "day",
-      category: "倍マック（夜）",
-      name: "倍チーズバーガー",
-      kvs: "倍チーズB",
-      bun: "regular",
-      layoutType: "h_crown_left",
-      heat: "toast",
-      wrap: "wrap_cb",
-      targetTime: 18,
+      id: "day_bai_cb", shift: "day", category: "倍マック（夜）", name: "倍チーズバーガー", kvs: "倍チーズB", bun: "regular", layoutType: "h_crown_left", heat: "toast", wrap: "wrap_cb", targetTime: 18,
       steps: [
         { type: "place", item: "mustard", target: "crown", label: "[クラウン(左)] マスタード 1ショット" },
         { type: "place", item: "ketchup", target: "crown", label: "[クラウン(左)] ケチャップ 1ショット" },
@@ -1163,6 +773,7 @@
   let currentShift = "morning";
   let assistEnabled = true;
   let idleTimerId = null;
+  let activeGameMode = GAME_MODES[2];
 
   let studyShiftFilter = "morning";
   let studySearchQuery = "";
@@ -1193,7 +804,7 @@
     rushCombo: 0,
     rushMaxCombo: 0,
     rushServed: 0,
-    rushLives: RUSH_MAX_LIVES,
+    rushLives: 3,
     rushTimerId: null
   };
 
@@ -1243,21 +854,14 @@
   }
 
   function setupIdleMonitor() {
-    const activityEvents = ["touchstart", "mousedown", "keydown", "scroll"];
-    activityEvents.forEach(evt => {
+    ["touchstart", "mousedown", "keydown", "scroll"].forEach(evt => {
       window.addEventListener(evt, recordUserActivity, { passive: true });
     });
-
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible" && currentUser) {
-        checkIdleExpiration();
-      }
+      if (document.visibilityState === "visible" && currentUser) checkIdleExpiration();
     });
-
     setInterval(() => {
-      if (currentUser) {
-        checkIdleExpiration();
-      }
+      if (currentUser) checkIdleExpiration();
     }, 15000);
   }
 
@@ -1271,9 +875,7 @@
     if (idleTimerId) clearTimeout(idleTimerId);
     if (!currentUser) return;
     idleTimerId = setTimeout(() => {
-      if (currentUser) {
-        performAutoLogout(currentUser, false);
-      }
+      if (currentUser) performAutoLogout(currentUser, false);
     }, IDLE_TIMEOUT_MS);
   }
 
@@ -1363,10 +965,7 @@
   async function syncRosterFromCloud() {
     if (!GAS_WEBAPP_URL) return false;
     try {
-      const res = await fetch(`${GAS_WEBAPP_URL}?action=getRoster&t=${Date.now()}`, {
-        method: "GET",
-        redirect: "follow"
-      });
+      const res = await fetch(`${GAS_WEBAPP_URL}?action=getRoster&t=${Date.now()}`, { method: "GET", redirect: "follow" });
       const data = await res.json();
       if (data && data.status === "success" && Array.isArray(data.roster) && data.roster.length > 0) {
         roster = data.roster;
@@ -1380,9 +979,7 @@
   }
 
   function loadUserStats(userName) {
-    if (!userName || userName === "ゲスト") {
-      return createEmptyStats();
-    }
+    if (!userName || userName === "ゲスト") return createEmptyStats();
     try {
       const saved = localStorage.getItem(STORAGE_KEY_STATS_PREFIX + normalizeName(userName));
       if (saved) return JSON.parse(saved);
@@ -1400,11 +997,7 @@
     localStorage.setItem(STORAGE_KEY_CURRENT_USER, matchedName);
     localStorage.setItem(STORAGE_KEY_LAST_ACTIVE, String(Date.now()));
     resetIdleTimer();
-
-    if (shouldLog) {
-      logAuthEvent(matchedName, "ログイン", "クルーログイン");
-    }
-
+    if (shouldLog) logAuthEvent(matchedName, "ログイン", "クルーログイン");
     stats = loadUserStats(matchedName);
     updateUserHeader();
     renderHome();
@@ -1416,9 +1009,7 @@
     localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
     localStorage.setItem(STORAGE_KEY_LAST_ACTIVE, String(Date.now()));
     resetIdleTimer();
-
     logAuthEvent("ゲスト", "ログイン", "ゲストプレイ開始");
-
     stats = createEmptyStats();
     updateUserHeader();
     renderHome();
@@ -1431,11 +1022,7 @@
     if (idleTimerId) clearTimeout(idleTimerId);
     session.rushActive = false;
     updateRushHUD();
-
-    if (currentUser) {
-      logAuthEvent(currentUser, "ログアウト(手動)", "ログアウトボタンから終了");
-    }
-
+    if (currentUser) logAuthEvent(currentUser, "ログアウト(手動)", "ログアウトボタンから終了");
     currentUser = null;
     stats = createEmptyStats();
     localStorage.removeItem(STORAGE_KEY_CURRENT_USER);
@@ -1478,18 +1065,10 @@
 
     const isGuest = !currentUser || currentUser === "ゲスト";
     const clearedCount = filtered.filter(r => stats.clears[r.id]).length;
-    document.getElementById("stats-summary").textContent = isGuest
-      ? "ゲスト"
-      : `クリア: ${clearedCount} / ${filtered.length}`;
+    document.getElementById("stats-summary").textContent = isGuest ? "ゲスト" : `クリア: ${clearedCount} / ${filtered.length}`;
+    document.getElementById("weak-count").textContent = Object.keys(stats.missHistory).filter(id => stats.missHistory[id] > 0).length;
 
-    const weakIds = Object.keys(stats.missHistory).filter(id => stats.missHistory[id] > 0);
-    document.getElementById("weak-count").textContent = weakIds.length;
-
-    const rushBestEl = document.getElementById("rush-best-label");
-    if (rushBestEl) {
-      const rushBest = getRushBestScore();
-      rushBestEl.textContent = `90秒スコアアタック / 最高: ${rushBest} pt`;
-    }
+    renderGameModeCards();
 
     listEl.innerHTML = "";
     const categories = CATEGORY_ORDER[currentShift] || [];
@@ -1518,9 +1097,7 @@
           </div>
           <button class="btn-start-menu">${currentShift === "morning" ? "朝トレ" : "クルトレ"}</button>
         `;
-        card.querySelector(".btn-start-menu").addEventListener("click", () => {
-          startSingleOrder(recipe);
-        });
+        card.querySelector(".btn-start-menu").addEventListener("click", () => startSingleOrder(recipe));
         listEl.appendChild(card);
       });
     });
@@ -1536,21 +1113,11 @@
   }
 
   function getStepPositionBadge(step) {
-    if (step.type === "close") {
-      return `<span class="pos-pill finish">仕上げ</span>`;
-    }
-    if (step.type === "dip_teriyaki" || step.type === "pick_teriyaki") {
-      return `<span class="pos-pill vat">ソース槽</span>`;
-    }
-    if (step.target === "crown") {
-      return `<span class="pos-pill crown">クラウン</span>`;
-    }
-    if (step.target === "heel") {
-      return `<span class="pos-pill heel">ヒール</span>`;
-    }
-    if (step.target === "club") {
-      return `<span class="pos-pill club">クラブ</span>`;
-    }
+    if (step.type === "close") return `<span class="pos-pill finish">仕上げ</span>`;
+    if (step.type === "dip_teriyaki" || step.type === "pick_teriyaki") return `<span class="pos-pill vat">ソース槽</span>`;
+    if (step.target === "crown") return `<span class="pos-pill crown">クラウン</span>`;
+    if (step.target === "heel") return `<span class="pos-pill heel">ヒール</span>`;
+    if (step.target === "club") return `<span class="pos-pill club">クラブ</span>`;
     return "";
   }
 
@@ -1564,15 +1131,13 @@
 
   function renderStudyList() {
     const listEl = document.getElementById("study-list");
-    const countEl = document.getElementById("study-check-count");
-    countEl.textContent = studyCheckedIds.size;
+    document.getElementById("study-check-count").textContent = studyCheckedIds.size;
 
     const query = normalizeName(studySearchQuery).toLowerCase();
     const filtered = RECIPES.filter(recipe => {
       if (studyShiftFilter !== "all" && recipe.shift !== studyShiftFilter) return false;
       if (studyCheckOnly && !studyCheckedIds.has(recipe.id)) return false;
       if (!query) return true;
-
       const haystack = normalizeName(
         `${recipe.name} ${recipe.kvs} ${recipe.category || ""} ${BUN_TYPES[recipe.bun]?.name || ""} ${WRAP_TYPES[recipe.wrap]?.name || ""} ${recipe.steps.map(s => s.label).join(" ")}`
       ).toLowerCase();
@@ -1588,9 +1153,7 @@
     const grouped = new Map();
     filtered.forEach(recipe => {
       const cat = recipe.category || "その他";
-      const key = studyShiftFilter === "all"
-        ? `${recipe.shift === "morning" ? "朝トレ" : "クルトレ"} / ${cat}`
-        : cat;
+      const key = studyShiftFilter === "all" ? `${recipe.shift === "morning" ? "朝トレ" : "クルトレ"} / ${cat}` : cat;
       if (!grouped.has(key)) grouped.set(key, []);
       grouped.get(key).push(recipe);
     });
@@ -1606,7 +1169,6 @@
         const shiftTag = recipe.shift === "morning"
           ? `<span class="study-shift-tag bf">朝トレ</span>`
           : `<span class="study-shift-tag day">クルトレ</span>`;
-
         const heatBadgeHtml = (recipe.shift === "morning" && recipe.bun === "muffin")
           ? `<span class="study-badge">温め: ストック使用</span>`
           : `<span class="study-badge heat-${recipe.heat}">温め: ${heatName}</span>`;
@@ -1614,18 +1176,13 @@
         const stepsHtml = recipe.steps.map((step, idx) => {
           const isClose = step.type === "close";
           const ing = step.item ? INGREDIENTS[step.item] : null;
-          const iconHtml = ing
-            ? getIngredientSVG(ing, 22)
-            : `<span style="font-size:12px;font-weight:800;color:#555;">●</span>`;
-          const posBadge = getStepPositionBadge(step);
-          const cleanText = stripBracketPrefix(step.label);
-
+          const iconHtml = ing ? getIngredientSVG(ing, 22) : `<span style="font-size:12px;font-weight:800;color:#555;">●</span>`;
           return `
             <div class="study-step-row">
               <span class="study-step-num ${isClose ? "close-step" : ""}">${idx + 1}</span>
-              ${posBadge}
+              ${getStepPositionBadge(step)}
               <span class="study-step-icon">${iconHtml}</span>
-              <span class="study-step-text">${cleanText}</span>
+              <span class="study-step-text">${stripBracketPrefix(step.label)}</span>
             </div>
           `;
         }).join("");
@@ -1645,54 +1202,37 @@
               ${isChecked ? "★ 要チェック" : "☆ チェック"}
             </button>
           </div>
-
           <div class="study-prep-badges">
             <span class="study-badge">包装: ${wrapName}</span>
             <span class="study-badge">バンズ: ${bunName}</span>
             ${heatBadgeHtml}
             <span class="study-badge">配置: ${layoutText}</span>
           </div>
-
-          <div class="study-steps-box">
-            ${stepsHtml}
-          </div>
-
+          <div class="study-steps-box">${stepsHtml}</div>
           <div class="study-card-footer">
             <button type="button" class="btn-study-practice">この商品を練習する</button>
           </div>
         `;
-
         card.querySelector(".btn-study-check").addEventListener("click", () => {
-          if (studyCheckedIds.has(recipe.id)) {
-            studyCheckedIds.delete(recipe.id);
-          } else {
-            studyCheckedIds.add(recipe.id);
-          }
+          if (studyCheckedIds.has(recipe.id)) studyCheckedIds.delete(recipe.id);
+          else studyCheckedIds.add(recipe.id);
           saveStudyChecks();
           renderStudyList();
         });
-
-        card.querySelector(".btn-study-practice").addEventListener("click", () => {
-          startSingleOrder(recipe);
-        });
-
+        card.querySelector(".btn-study-practice").addEventListener("click", () => startSingleOrder(recipe));
         listEl.appendChild(card);
       });
     });
   }
 
   function getProductSVG(recipe) {
-    const isMuffin = recipe.bun === "muffin";
-    const isGriddle = recipe.bun === "griddle";
-    const bunColor = isMuffin ? "#d9b37c" : isGriddle ? "#c67d22" : "#e39b38";
-    return `
-      <svg width="44" height="44" viewBox="0 0 44 44">
-        <path d="M6 20 C6 10, 38 10, 38 20 Z" fill="${bunColor}" />
-        <rect x="5" y="21" width="34" height="5" rx="2" fill="#5c3317" />
-        <polygon points="7,21 37,21 34,25 10,25" fill="#ffae00" />
-        <path d="M6 27 L38 27 C38 33, 6 33, 6 27 Z" fill="${bunColor}" />
-      </svg>
-    `;
+    const bunColor = recipe.bun === "muffin" ? "#d9b37c" : recipe.bun === "griddle" ? "#c67d22" : "#e39b38";
+    return `<svg width="44" height="44" viewBox="0 0 44 44">
+      <path d="M6 20 C6 10, 38 10, 38 20 Z" fill="${bunColor}" />
+      <rect x="5" y="21" width="34" height="5" rx="2" fill="#5c3317" />
+      <polygon points="7,21 37,21 34,25 10,25" fill="#ffae00" />
+      <path d="M6 27 L38 27 C38 33, 6 33, 6 27 Z" fill="${bunColor}" />
+    </svg>`;
   }
 
   function startSingleOrder(recipe) {
@@ -1707,19 +1247,17 @@
   function startTimeAttack() {
     const pool = RECIPES.filter(r => r.shift === currentShift);
     if (pool.length === 0) return;
-    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
     session.mode = "timeattack";
     session.rushActive = false;
     updateRushHUD();
-    session.queue = shuffled;
+    session.queue = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
     session.queueIndex = 0;
-    beginOrder(shuffled[0]);
+    beginOrder(session.queue[0]);
   }
 
   function getWeakRecipesSorted() {
-    const weakRecipes = RECIPES.filter(r => (stats.missHistory[r.id] || 0) > 0);
-    weakRecipes.sort((a, b) => (stats.missHistory[b.id] || 0) - (stats.missHistory[a.id] || 0));
-    return weakRecipes;
+    return RECIPES.filter(r => (stats.missHistory[r.id] || 0) > 0)
+      .sort((a, b) => (stats.missHistory[b.id] || 0) - (stats.missHistory[a.id] || 0));
   }
 
   function openWeaknessModal() {
@@ -1727,8 +1265,7 @@
       alert("ゲストプレイ中は苦手記録が保存されないため、氏名でログインすると利用できます。");
       return;
     }
-    const weakRecipes = getWeakRecipesSorted();
-    if (weakRecipes.length === 0) {
+    if (getWeakRecipesSorted().length === 0) {
       alert("現在ミス記録のある苦手メニューはありません。素晴らしい！");
       return;
     }
@@ -1738,41 +1275,32 @@
 
   function renderWeaknessModalList() {
     const listEl = document.getElementById("weakness-list");
-    const randomBtn = document.getElementById("btn-weakness-random");
     const weakRecipes = getWeakRecipesSorted();
-
-    randomBtn.disabled = weakRecipes.length === 0;
+    document.getElementById("btn-weakness-random").disabled = weakRecipes.length === 0;
     listEl.innerHTML = "";
-
     if (weakRecipes.length === 0) {
       listEl.innerHTML = `<div class="weakness-empty">苦手リストは空になりました。</div>`;
       return;
     }
-
     weakRecipes.forEach(recipe => {
-      const missCount = stats.missHistory[recipe.id] || 0;
-      const shiftLabel = recipe.shift === "morning" ? "朝トレ" : "クルトレ";
       const row = document.createElement("div");
       row.className = "weakness-item";
       row.innerHTML = `
         <div class="weakness-item-main">
           <div class="weakness-item-title">${recipe.name}</div>
-          <div class="weakness-item-meta">${shiftLabel} / KVS: ${recipe.kvs} / ミス累計: ${missCount}回</div>
+          <div class="weakness-item-meta">${recipe.shift === "morning" ? "朝トレ" : "クルトレ"} / KVS: ${recipe.kvs} / ミス累計: ${stats.missHistory[recipe.id] || 0}回</div>
         </div>
         <div class="weakness-item-actions">
           <button type="button" class="btn-weakness-play">練習</button>
           <button type="button" class="btn-weakness-remove" title="苦手リストから削除">×</button>
         </div>
       `;
-
-      const launchSingle = () => {
+      const launch = () => {
         document.getElementById("modal-weakness").classList.remove("active");
         startSingleOrder(recipe);
       };
-
-      row.querySelector(".weakness-item-main").addEventListener("click", launchSingle);
-      row.querySelector(".btn-weakness-play").addEventListener("click", launchSingle);
-
+      row.querySelector(".weakness-item-main").addEventListener("click", launch);
+      row.querySelector(".btn-weakness-play").addEventListener("click", launch);
       row.querySelector(".btn-weakness-remove").addEventListener("click", (e) => {
         e.stopPropagation();
         delete stats.missHistory[recipe.id];
@@ -1780,7 +1308,6 @@
         renderHome();
         renderWeaknessModalList();
       });
-
       listEl.appendChild(row);
     });
   }
@@ -1788,12 +1315,11 @@
   function startWeaknessRandom() {
     const weakRecipes = getWeakRecipesSorted();
     if (weakRecipes.length === 0) return;
-    const shuffled = [...weakRecipes].sort(() => Math.random() - 0.5).slice(0, 3);
     document.getElementById("modal-weakness").classList.remove("active");
     session.mode = "weakness";
     session.rushActive = false;
     updateRushHUD();
-    session.queue = shuffled;
+    session.queue = [...weakRecipes].sort(() => Math.random() - 0.5).slice(0, 3);
     session.queueIndex = 0;
     beginOrder(session.queue[0]);
   }
@@ -1808,21 +1334,14 @@
     session.mergedSlots = { heel: false, club: false, crown: false };
     session.missCount = 0;
     session.currentOrderMisses = [];
-    if (!session.rushActive && session.queueIndex === 0) {
-      session.sessionLogs = [];
-    }
+    if (!session.rushActive && session.queueIndex === 0) session.sessionLogs = [];
     session.startTime = performance.now();
 
     if (session.timerId) clearInterval(session.timerId);
     session.timerId = setInterval(updateTimers, 100);
 
-    if (recipe.shift === "morning" && recipe.bun === "muffin") {
-      session.prepQueue = ["wrap", "bun"];
-    } else {
-      session.prepQueue = ["wrap", "bun", "heat"];
-    }
+    session.prepQueue = (recipe.shift === "morning" && recipe.bun === "muffin") ? ["wrap", "bun"] : ["wrap", "bun", "heat"];
     session.prepStep = 0;
-
     renderPrepStep();
     showView("view-prep");
   }
@@ -1839,11 +1358,8 @@
       ? `[${session.rushServed + 1}品目] `
       : (session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "");
     document.getElementById("prep-kvs-name").textContent = `${prefix}${recipe.kvs}`;
-
-    const dotsEl = document.getElementById("prep-step-dots");
-    dotsEl.innerHTML = session.prepQueue
-      .map((_, i) => `<span class="step-dot ${i === session.prepStep ? "active" : ""}"></span>`)
-      .join("");
+    document.getElementById("prep-step-dots").innerHTML = session.prepQueue
+      .map((_, i) => `<span class="step-dot ${i === session.prepStep ? "active" : ""}"></span>`).join("");
 
     const currentType = session.prepQueue[session.prepStep];
     const instEl = document.getElementById("prep-instruction");
@@ -1852,143 +1368,81 @@
 
     if (currentType === "wrap") {
       instEl.textContent = "ラップ / BOXを選択してください";
-      const candidates = getWrapCandidates(recipe);
-      candidates.forEach(wrap => {
-        const card = createPrepCard(wrap.name, getWrapOptionSVG(wrap), () => {
-          if (wrap.id === recipe.wrap) {
-            nextPrepStep();
-          } else {
-            recordMiss("ラップ・BOXが違います");
-          }
-        });
-        gridEl.appendChild(card);
+      getWrapCandidates(recipe).forEach(wrap => {
+        gridEl.appendChild(createPrepCard(wrap.name, getWrapOptionSVG(wrap), () => {
+          if (wrap.id === recipe.wrap) nextPrepStep();
+          else recordMiss("ラップ・BOXが違います");
+        }));
       });
     } else if (currentType === "bun") {
       instEl.textContent = "バンズを選択してください";
-      const usedBunIds = new Set(
-        RECIPES.filter(r => r.shift === recipe.shift).map(r => r.bun)
-      );
-      Object.values(BUN_TYPES)
-        .filter(bun => usedBunIds.has(bun.id))
-        .forEach(bun => {
-          const card = createPrepCard(bun.name, getBunOptionSVG(bun.id), () => {
-            if (bun.id === recipe.bun) {
-              nextPrepStep();
-            } else {
-              recordMiss("バンズが違います");
-            }
-          });
-          gridEl.appendChild(card);
-        });
+      const usedBunIds = new Set(RECIPES.filter(r => r.shift === recipe.shift).map(r => r.bun));
+      Object.values(BUN_TYPES).filter(bun => usedBunIds.has(bun.id)).forEach(bun => {
+        gridEl.appendChild(createPrepCard(bun.name, getBunOptionSVG(bun.id), () => {
+          if (bun.id === recipe.bun) nextPrepStep();
+          else recordMiss("バンズが違います");
+        }));
+      });
     } else if (currentType === "heat") {
       instEl.textContent = "温め方を選択してください";
       Object.values(HEAT_TYPES).forEach(heat => {
-        const card = createPrepCard(heat.name, getHeatOptionSVG(heat.id), () => {
-          if (heat.id === recipe.heat) {
-            nextPrepStep();
-          } else {
-            recordMiss("温め方が違います");
-          }
-        });
-        gridEl.appendChild(card);
+        gridEl.appendChild(createPrepCard(heat.name, getHeatOptionSVG(heat.id), () => {
+          if (heat.id === recipe.heat) nextPrepStep();
+          else recordMiss("温め方が違います");
+        }));
       });
     }
   }
 
   function getWrapCandidates(recipe) {
     const all = Object.values(WRAP_TYPES);
-    const morningIds = [
-      "wrap_muffin", "wrap_mega", "wrap_chicken_mf", "wrap_bacon_egg", "wrap_griddle",
-      "box_fof", "wrap_gracoro", "wrap_gracoro_onion"
-    ];
-    if (recipe.shift === "morning") {
-      const pool = all.filter(w => morningIds.includes(w.id));
-      const correct = pool.find(w => w.id === recipe.wrap);
-      const others = pool.filter(w => w.id !== recipe.wrap).sort(() => Math.random() - 0.5).slice(0, 5);
-      return [correct, ...others].filter(Boolean).sort((a, b) => a.id.localeCompare(b.id));
-    }
-    const dayPool = all.filter(w => !["wrap_muffin", "wrap_mega", "wrap_chicken_mf", "wrap_bacon_egg", "wrap_griddle"].includes(w.id));
-    const correct = dayPool.find(w => w.id === recipe.wrap);
-    const others = dayPool.filter(w => w.id !== recipe.wrap).sort(() => Math.random() - 0.5).slice(0, 5);
+    const morningIds = ["wrap_muffin", "wrap_mega", "wrap_chicken_mf", "wrap_bacon_egg", "wrap_griddle", "box_fof", "wrap_gracoro", "wrap_gracoro_onion"];
+    const pool = recipe.shift === "morning"
+      ? all.filter(w => morningIds.includes(w.id))
+      : all.filter(w => !["wrap_muffin", "wrap_mega", "wrap_chicken_mf", "wrap_bacon_egg", "wrap_griddle"].includes(w.id));
+    const correct = pool.find(w => w.id === recipe.wrap);
+    const others = pool.filter(w => w.id !== recipe.wrap).sort(() => Math.random() - 0.5).slice(0, 5);
     return [correct, ...others].filter(Boolean).sort((a, b) => a.id.localeCompare(b.id));
   }
 
   function createPrepCard(label, svgHtml, onClick) {
     const div = document.createElement("div");
     div.className = "prep-option-card";
-    div.innerHTML = `
-      <div class="prep-option-visual">${svgHtml}</div>
-      <div class="prep-option-label">${label}</div>
-    `;
+    div.innerHTML = `<div class="prep-option-visual">${svgHtml}</div><div class="prep-option-label">${label}</div>`;
     div.addEventListener("click", onClick);
     return div;
   }
 
   function getBunOptionSVG(bunId) {
     if (bunId === "bigmac") {
-      return `<svg width="70" height="60" viewBox="0 0 70 60">
-        <path d="M12 22 C12 8, 58 8, 58 22 Z" fill="#e39b38"/>
-        <rect x="12" y="26" width="46" height="8" rx="3" fill="#e8ba78"/>
-        <path d="M12 38 L58 38 C58 48, 12 48, 12 38 Z" fill="#e39b38"/>
-      </svg>`;
+      return `<svg width="70" height="60" viewBox="0 0 70 60"><path d="M12 22 C12 8, 58 8, 58 22 Z" fill="#e39b38"/><rect x="12" y="26" width="46" height="8" rx="3" fill="#e8ba78"/><path d="M12 38 L58 38 C58 48, 12 48, 12 38 Z" fill="#e39b38"/></svg>`;
     }
     if (bunId === "poppy") {
-      return `<svg width="70" height="60" viewBox="0 0 70 60">
-        <path d="M12 26 C12 10, 58 10, 58 26 Z" fill="#d99232"/>
-        <polygon points="30,11 40,11 35,25" fill="#f7eed2"/>
-        <path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="#d99232"/>
-      </svg>`;
+      return `<svg width="70" height="60" viewBox="0 0 70 60"><path d="M12 26 C12 10, 58 10, 58 26 Z" fill="#d99232"/><polygon points="30,11 40,11 35,25" fill="#f7eed2"/><path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="#d99232"/></svg>`;
     }
     if (bunId === "w_sesame") {
-      return `<svg width="70" height="60" viewBox="0 0 70 60">
-        <path d="M12 26 C12 10, 58 10, 58 26 Z" fill="#d99232"/>
-        <circle cx="24" cy="18" r="1.5" fill="#f7eed2"/>
-        <circle cx="32" cy="15" r="1.5" fill="#2b211a"/>
-        <circle cx="40" cy="16" r="1.5" fill="#f7eed2"/>
-        <circle cx="46" cy="20" r="1.5" fill="#2b211a"/>
-        <circle cx="29" cy="22" r="1.5" fill="#f7eed2"/>
-        <circle cx="38" cy="22" r="1.5" fill="#2b211a"/>
-        <path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="#d99232"/>
-      </svg>`;
+      return `<svg width="70" height="60" viewBox="0 0 70 60"><path d="M12 26 C12 10, 58 10, 58 26 Z" fill="#d99232"/><circle cx="24" cy="18" r="1.5" fill="#f7eed2"/><circle cx="32" cy="15" r="1.5" fill="#2b211a"/><circle cx="40" cy="16" r="1.5" fill="#f7eed2"/><circle cx="46" cy="20" r="1.5" fill="#2b211a"/><circle cx="29" cy="22" r="1.5" fill="#f7eed2"/><circle cx="38" cy="22" r="1.5" fill="#2b211a"/><path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="#d99232"/></svg>`;
     }
     const col = bunId === "muffin" ? "#d9b37c" : bunId === "griddle" ? "#c67d22" : bunId === "gracoro" ? "#ebb25c" : "#e39b38";
-    return `<svg width="70" height="60" viewBox="0 0 70 60">
-      <path d="M12 26 C12 10, 58 10, 58 26 Z" fill="${col}"/>
-      <path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="${col}"/>
-    </svg>`;
+    return `<svg width="70" height="60" viewBox="0 0 70 60"><path d="M12 26 C12 10, 58 10, 58 26 Z" fill="${col}"/><path d="M12 32 L58 32 C58 44, 12 44, 12 32 Z" fill="${col}"/></svg>`;
   }
 
   function getHeatOptionSVG(heatId) {
     if (heatId === "toast") {
-      return `<svg width="70" height="60" viewBox="0 0 70 60">
-        <rect x="12" y="14" width="46" height="36" rx="4" fill="#999" stroke="#555" stroke-width="2"/>
-        <path d="M35 2 L35 11 M30 7 L35 12 L40 7" stroke="#da291c" stroke-width="3" fill="none"/>
-        <rect x="20" y="22" width="30" height="12" fill="#d97724"/>
-      </svg>`;
+      return `<svg width="70" height="60" viewBox="0 0 70 60"><rect x="12" y="14" width="46" height="36" rx="4" fill="#999" stroke="#555" stroke-width="2"/><path d="M35 2 L35 11 M30 7 L35 12 L40 7" stroke="#da291c" stroke-width="3" fill="none"/><rect x="20" y="22" width="30" height="12" fill="#d97724"/></svg>`;
     }
-    return `<svg width="70" height="60" viewBox="0 0 70 60">
-      <rect x="12" y="16" width="46" height="34" rx="4" fill="#b0b8c0" stroke="#555" stroke-width="2"/>
-      <path d="M35 2 L35 11 M30 7 L35 12 L40 7" stroke="#da291c" stroke-width="3" fill="none"/>
-      <circle cx="35" cy="33" r="6" fill="#333"/>
-    </svg>`;
+    return `<svg width="70" height="60" viewBox="0 0 70 60"><rect x="12" y="16" width="46" height="34" rx="4" fill="#b0b8c0" stroke="#555" stroke-width="2"/><path d="M35 2 L35 11 M30 7 L35 12 L40 7" stroke="#da291c" stroke-width="3" fill="none"/><circle cx="35" cy="33" r="6" fill="#333"/></svg>`;
   }
 
   function getWrapOptionSVG(wrap) {
     const textColor = (wrap.bg === "#2b2b2b" || wrap.bg === "#1b4d3e") ? "#f7f5f0" : "#333";
-    return `<svg width="90" height="64" viewBox="0 0 90 64">
-      <rect x="5" y="4" width="80" height="56" rx="4" fill="${wrap.bg}" stroke="#bbb" stroke-width="1.5"/>
-      <rect x="5" y="26" width="80" height="12" fill="${wrap.stripe}"/>
-      <text x="45" y="20" font-size="5.5" font-weight="bold" text-anchor="middle" fill="${textColor}">${wrap.code}</text>
-    </svg>`;
+    return `<svg width="90" height="64" viewBox="0 0 90 64"><rect x="5" y="4" width="80" height="56" rx="4" fill="${wrap.bg}" stroke="#bbb" stroke-width="1.5"/><rect x="5" y="26" width="80" height="12" fill="${wrap.stripe}"/><text x="45" y="20" font-size="5.5" font-weight="bold" text-anchor="middle" fill="${textColor}">${wrap.code}</text></svg>`;
   }
 
   function nextPrepStep() {
     session.prepStep++;
-    if (session.prepStep >= session.prepQueue.length) {
-      enterPlayStage();
-    } else {
-      renderPrepStep();
-    }
+    if (session.prepStep >= session.prepQueue.length) enterPlayStage();
+    else renderPrepStep();
   }
 
   function enterPlayStage() {
@@ -1997,7 +1451,6 @@
       ? `[${session.rushServed + 1}品目] `
       : (session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "");
     document.getElementById("play-kvs-name").textContent = `${prefix}${recipe.kvs}`;
-
     renderIngredientPalette();
     updateSelectionUI();
     renderWorkbench();
@@ -2009,39 +1462,24 @@
     const shiftRecipes = RECIPES.filter(r => r.shift === shift);
     const usedIds = new Set();
     let usesTeriyaki = false;
-
-    shiftRecipes.forEach(r => {
-      r.steps.forEach(s => {
-        if (s.item && s.item !== "teriyaki_patty") {
-          usedIds.add(s.item);
-        }
-        if (s.type === "dip_teriyaki" || s.type === "pick_teriyaki" || s.item === "teriyaki_patty") {
-          usesTeriyaki = true;
-        }
-      });
-    });
-
-    const filteredItems = PALETTE_ITEMS.filter(id => usedIds.has(id));
-    return { items: filteredItems, usesTeriyaki };
+    shiftRecipes.forEach(r => r.steps.forEach(s => {
+      if (s.item && s.item !== "teriyaki_patty") usedIds.add(s.item);
+      if (s.type === "dip_teriyaki" || s.type === "pick_teriyaki" || s.item === "teriyaki_patty") usesTeriyaki = true;
+    }));
+    return { items: PALETTE_ITEMS.filter(id => usedIds.has(id)), usesTeriyaki };
   }
 
   function renderIngredientPalette() {
     const paletteEl = document.getElementById("ingredient-palette");
     paletteEl.innerHTML = "";
-
     const { items, usesTeriyaki } = getActivePaletteItemsForShift(session.recipe.shift);
-    const vatEl = document.getElementById("teriyaki-vat");
-    vatEl.style.display = usesTeriyaki ? "flex" : "none";
-
+    document.getElementById("teriyaki-vat").style.display = usesTeriyaki ? "flex" : "none";
     items.forEach(id => {
       const ing = INGREDIENTS[id];
       const slot = document.createElement("div");
       slot.className = "ing-slot";
       slot.dataset.id = id;
-      slot.innerHTML = `
-        <div class="ing-icon">${getIngredientSVG(ing, 30)}</div>
-        <div class="ing-tag">${ing.tag}</div>
-      `;
+      slot.innerHTML = `<div class="ing-icon">${getIngredientSVG(ing, 30)}</div><div class="ing-tag">${ing.tag}</div>`;
       slot.addEventListener("click", () => onSelectIngredient(id));
       paletteEl.appendChild(slot);
     });
@@ -2051,94 +1489,42 @@
     switch (ing.shape) {
       case "dots-red":
       case "dots-yellow":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="10" r="4" fill="${ing.color}"/>
-          <circle cx="26" cy="16" r="4" fill="${ing.color}"/>
-          <circle cx="23" cy="25" r="4" fill="${ing.color}"/>
-          <circle cx="13" cy="25" r="4" fill="${ing.color}"/>
-          <circle cx="10" cy="16" r="4" fill="${ing.color}"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="10" r="4" fill="${ing.color}"/><circle cx="26" cy="16" r="4" fill="${ing.color}"/><circle cx="23" cy="25" r="4" fill="${ing.color}"/><circle cx="13" cy="25" r="4" fill="${ing.color}"/><circle cx="10" cy="16" r="4" fill="${ing.color}"/></svg>`;
       case "dots-dark":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="14" cy="13" r="4.5" fill="${ing.color}"/>
-          <circle cx="23" cy="14" r="4.5" fill="${ing.color}"/>
-          <circle cx="18" cy="23" r="4.5" fill="${ing.color}"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="14" cy="13" r="4.5" fill="${ing.color}"/><circle cx="23" cy="14" r="4.5" fill="${ing.color}"/><circle cx="18" cy="23" r="4.5" fill="${ing.color}"/></svg>`;
       case "ring-dark":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="11" fill="none" stroke="${ing.color}" stroke-width="4.5"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="none" stroke="${ing.color}" stroke-width="4.5"/></svg>`;
       case "sauce-filling":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="11" fill="${ing.color}" stroke="#8c7a3e" stroke-width="1.5"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="${ing.color}" stroke="#8c7a3e" stroke-width="1.5"/></svg>`;
       case "sauce-white":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="12" fill="${ing.color}" stroke="#d8d0b8" stroke-width="1.5"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="12" fill="${ing.color}" stroke="#d8d0b8" stroke-width="1.5"/></svg>`;
       case "onion":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <rect x="10" y="10" width="5" height="5" fill="#fff" stroke="#ccc"/>
-          <rect x="20" y="11" width="5" height="5" fill="#fff" stroke="#ccc"/>
-          <rect x="14" y="19" width="5" height="5" fill="#fff" stroke="#ccc"/>
-          <rect x="22" y="21" width="5" height="5" fill="#fff" stroke="#ccc"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><rect x="10" y="10" width="5" height="5" fill="#fff" stroke="#ccc"/><rect x="20" y="11" width="5" height="5" fill="#fff" stroke="#ccc"/><rect x="14" y="19" width="5" height="5" fill="#fff" stroke="#ccc"/><rect x="22" y="21" width="5" height="5" fill="#fff" stroke="#ccc"/></svg>`;
       case "pickles":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="15" cy="17" r="8" fill="#6b9e3b" stroke="#3c611b" stroke-width="2"/>
-          <circle cx="22" cy="20" r="8" fill="#7ab344" stroke="#3c611b" stroke-width="2"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="15" cy="17" r="8" fill="#6b9e3b" stroke="#3c611b" stroke-width="2"/><circle cx="22" cy="20" r="8" fill="#7ab344" stroke="#3c611b" stroke-width="2"/></svg>`;
       case "lettuce":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <path d="M8 18 Q12 8 20 10 Q28 12 28 20 Q24 28 15 27 Q7 25 8 18 Z" fill="${ing.color}" stroke="#468c1d" stroke-width="1.5"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><path d="M8 18 Q12 8 20 10 Q28 12 28 20 Q24 28 15 27 Q7 25 8 18 Z" fill="${ing.color}" stroke="#468c1d" stroke-width="1.5"/></svg>`;
       case "cabbage":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <line x1="9" y1="12" x2="25" y2="10" stroke="#7fb344" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="8" y1="18" x2="28" y2="17" stroke="#b5e079" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="11" y1="24" x2="26" y2="22" stroke="#8ec252" stroke-width="2.5" stroke-linecap="round"/>
-          <line x1="14" y1="10" x2="22" y2="26" stroke="#d4f0a8" stroke-width="2" stroke-linecap="round"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><line x1="9" y1="12" x2="25" y2="10" stroke="#7fb344" stroke-width="2.5" stroke-linecap="round"/><line x1="8" y1="18" x2="28" y2="17" stroke="#b5e079" stroke-width="2.5" stroke-linecap="round"/><line x1="11" y1="24" x2="26" y2="22" stroke="#8ec252" stroke-width="2.5" stroke-linecap="round"/><line x1="14" y1="10" x2="22" y2="26" stroke="#d4f0a8" stroke-width="2" stroke-linecap="round"/></svg>`;
       case "cheese":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <rect x="6" y="6" width="24" height="24" rx="2" fill="${ing.color}" stroke="#d98a00" stroke-width="1.5"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><rect x="6" y="6" width="24" height="24" rx="2" fill="${ing.color}" stroke="#d98a00" stroke-width="1.5"/></svg>`;
       case "cheese-white":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <rect x="6" y="6" width="24" height="24" rx="2" fill="${ing.color}" stroke="#cfc29b" stroke-width="1.5"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><rect x="6" y="6" width="24" height="24" rx="2" fill="${ing.color}" stroke="#cfc29b" stroke-width="1.5"/></svg>`;
       case "half-cheese":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <polygon points="6,6 30,6 30,30" fill="${ing.color}" stroke="#d98a00" stroke-width="1.5"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><polygon points="6,6 30,6 30,30" fill="${ing.color}" stroke="#d98a00" stroke-width="1.5"/></svg>`;
       case "bacon":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <rect x="5" y="12" width="26" height="12" rx="2" fill="#a83232"/>
-          <line x1="5" y1="16" x2="31" y2="16" stroke="#f2a6a6" stroke-width="2"/>
-          <line x1="5" y1="20" x2="31" y2="20" stroke="#f2a6a6" stroke-width="2"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><rect x="5" y="12" width="26" height="12" rx="2" fill="#a83232"/><line x1="5" y1="16" x2="31" y2="16" stroke="#f2a6a6" stroke-width="2"/><line x1="5" y1="20" x2="31" y2="20" stroke="#f2a6a6" stroke-width="2"/></svg>`;
       case "round-pink":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="13" fill="#e07a8c" stroke="#b55264" stroke-width="2"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#e07a8c" stroke="#b55264" stroke-width="2"/></svg>`;
       case "egg":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="13" fill="#fff" stroke="#ddd" stroke-width="1.5"/>
-          <circle cx="18" cy="18" r="6" fill="#f5b800"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#fff" stroke="#ddd" stroke-width="1.5"/><circle cx="18" cy="18" r="6" fill="#f5b800"/></svg>`;
       case "patty":
       case "patty-glazed":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="14" fill="${ing.color}" stroke="#2b1407" stroke-width="2"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="${ing.color}" stroke="#2b1407" stroke-width="2"/></svg>`;
       case "patty-thick":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <circle cx="18" cy="18" r="15" fill="${ing.color}" stroke="#1c0b03" stroke-width="2.5"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="${ing.color}" stroke="#1c0b03" stroke-width="2.5"/></svg>`;
       case "patty-square":
-        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36">
-          <rect x="6" y="6" width="24" height="24" rx="5" fill="${ing.color}" stroke="#a36210" stroke-width="2"/>
-        </svg>`;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><rect x="6" y="6" width="24" height="24" rx="5" fill="${ing.color}" stroke="#a36210" stroke-width="2"/></svg>`;
       default:
         return "";
     }
@@ -2146,18 +1532,13 @@
 
   function onSelectIngredient(id) {
     session.selectedBunSlot = null;
-    if (session.selectedItem === id) {
-      session.selectedItem = null;
-    } else {
-      session.selectedItem = id;
-    }
+    session.selectedItem = session.selectedItem === id ? null : id;
     updateSelectionUI();
   }
 
   function onTapTeriyakiVat() {
     const currentStep = session.recipe.steps[session.stepIndex];
     if (!currentStep) return;
-
     if (currentStep.type === "dip_teriyaki") {
       if (session.selectedItem === currentStep.item) {
         session.selectedItem = null;
@@ -2170,18 +1551,14 @@
       }
       return;
     }
-
-    if (currentStep.type === "pick_teriyaki") {
-      if (session.vatState === "dipped") {
-        session.vatState = "ready";
-        session.selectedItem = "teriyaki_patty";
-        session.stepIndex++;
-        updateSelectionUI();
-        updateAssistBanner();
-      }
+    if (currentStep.type === "pick_teriyaki" && session.vatState === "dipped") {
+      session.vatState = "ready";
+      session.selectedItem = "teriyaki_patty";
+      session.stepIndex++;
+      updateSelectionUI();
+      updateAssistBanner();
       return;
     }
-
     recordMiss("今はてりやきソースを使いません");
   }
 
@@ -2189,12 +1566,8 @@
     document.querySelectorAll(".ing-slot").forEach(el => {
       el.classList.toggle("selected", el.dataset.id === session.selectedItem);
     });
-
-    const vatEl = document.getElementById("teriyaki-vat");
-    const vatPattyEl = document.getElementById("vat-patty-visual");
-    vatPattyEl.classList.toggle("visible", session.vatState === "dipped" || session.vatState === "ready");
-    vatEl.classList.toggle("selected", session.selectedItem === "teriyaki_patty");
-
+    document.getElementById("vat-patty-visual").classList.toggle("visible", session.vatState === "dipped" || session.vatState === "ready");
+    document.getElementById("teriyaki-vat").classList.toggle("selected", session.selectedItem === "teriyaki_patty");
     const nameEl = document.getElementById("selected-ingredient-name");
     if (session.selectedItem) {
       nameEl.textContent = INGREDIENTS[session.selectedItem].name;
@@ -2206,7 +1579,6 @@
       nameEl.textContent = "なし";
       nameEl.classList.remove("active");
     }
-
     renderWorkbench();
   }
 
@@ -2238,28 +1610,20 @@
     layoutCfg.slots.forEach((slot, slotIdx) => {
       const col = document.createElement("div");
       col.className = "bun-column";
-
-      const isMerged = session.mergedSlots[slot];
-      const isSelected = session.selectedBunSlot === slot;
       const diskSize = totalSlots === 3 ? 96 : isVertical ? 108 : 122;
 
       const disk = document.createElement("div");
-      disk.className = `bun-disk ${bunType.surface} ${isMerged ? "merged" : ""}`;
+      disk.className = `bun-disk ${bunType.surface} ${session.mergedSlots[slot] ? "merged" : ""}`;
       disk.style.width = `${diskSize}px`;
       disk.style.height = `${diskSize}px`;
-      if (isSelected) {
-        disk.style.outline = "4px solid #da291c";
-      }
+      if (session.selectedBunSlot === slot) disk.style.outline = "4px solid #da291c";
 
-      const layers = session.placedLayers[slot] || [];
-      layers.forEach((itemId, idx) => {
+      (session.placedLayers[slot] || []).forEach((itemId, idx) => {
         const ing = INGREDIENTS[itemId];
         if (!ing) return;
         const layer = document.createElement("div");
         layer.className = "placed-layer";
-        const offsetX = (recipe.id === "day_samurai_tpl" && itemId === "white_cheddar" && slot === "crown")
-          ? (idx % 2 === 0 ? -12 : 12)
-          : 0;
+        const offsetX = (recipe.id === "day_samurai_tpl" && itemId === "white_cheddar" && slot === "crown") ? (idx % 2 === 0 ? -12 : 12) : 0;
         layer.style.transform = `translate(${offsetX}px, ${-idx * 2}px)`;
         layer.innerHTML = getIngredientSVG(ing, diskSize * 0.72);
         disk.appendChild(layer);
@@ -2267,7 +1631,7 @@
 
       if (recipe.steps.slice(0, session.stepIndex).some(s => s.type === "close" && s.target === slot)) {
         const topCover = document.createElement("div");
-        topCover.className = `bun-disk bun-top-crown`;
+        topCover.className = "bun-disk bun-top-crown";
         topCover.style.width = `${diskSize}px`;
         topCover.style.height = `${diskSize}px`;
         topCover.style.position = "absolute";
@@ -2275,15 +1639,12 @@
       }
 
       disk.addEventListener("click", () => onTapBunSlot(slot));
-
       const posHint = document.createElement("div");
       posHint.className = "bun-pos-hint";
       posHint.textContent = layoutCfg.posLabels[slotIdx] || "";
-
       const pill = document.createElement("div");
       pill.className = "bun-label-pill";
       pill.textContent = getSlotJapaneseName(slot);
-
       col.appendChild(posHint);
       col.appendChild(pill);
       col.appendChild(disk);
@@ -2298,9 +1659,7 @@
     if (session.selectedItem) {
       if (currentStep.type === "place" && currentStep.item === session.selectedItem && currentStep.target === tappedSlot) {
         session.placedLayers[tappedSlot].push(session.selectedItem);
-        if (session.selectedItem === "teriyaki_patty") {
-          session.vatState = "empty";
-        }
+        if (session.selectedItem === "teriyaki_patty") session.vatState = "empty";
         session.selectedItem = null;
         session.stepIndex++;
         updateSelectionUI();
@@ -2350,27 +1709,22 @@
       stats.missHistory[id] = (stats.missHistory[id] || 0) + 1;
       saveStats();
     }
-
-    if (navigator.vibrate) {
-      navigator.vibrate(120);
-    }
+    if (navigator.vibrate) navigator.vibrate(120);
 
     const overlay = document.getElementById("feedback-overlay");
     document.getElementById("feedback-mark").textContent = "×";
     document.getElementById("feedback-msg").textContent = message;
     overlay.classList.add("show");
-    setTimeout(() => {
-      overlay.classList.remove("show");
-    }, 650);
+    setTimeout(() => overlay.classList.remove("show"), 650);
 
     if (session.rushActive) {
       session.rushCombo = 0;
-      session.rushLives--;
-      session.rushScore = Math.max(0, session.rushScore - 50);
+      if (activeGameMode.lives < 99) session.rushLives--;
+      if (activeGameMode.scoreMode) session.rushScore = Math.max(0, session.rushScore - 50);
       updateRushHUD();
-      showRushToast("コンボ切れ！ -50pt / ♥-1");
-      if (session.rushLives <= 0) {
-        finishRushMode("ライフ切れ！（シフト交代）");
+      showRushToast(activeGameMode.lives < 99 ? "コンボ切れ！ ♥-1" : "コンボ切れ！");
+      if (activeGameMode.lives < 99 && session.rushLives <= 0) {
+        finishRushMode("終了！（また挑戦しよう）");
       }
     }
   }
@@ -2388,7 +1742,6 @@
 
   function checkOrderComplete() {
     if (session.stepIndex < session.recipe.steps.length) return;
-
     clearInterval(session.timerId);
     const elapsed = (performance.now() - session.startTime) / 1000;
     const recipe = session.recipe;
@@ -2396,18 +1749,25 @@
     if (session.rushActive) {
       session.rushServed++;
       session.rushCombo++;
-      if (session.rushCombo > session.rushMaxCombo) {
-        session.rushMaxCombo = session.rushCombo;
+      if (session.rushCombo > session.rushMaxCombo) session.rushMaxCombo = session.rushCombo;
+
+      if (!activeGameMode.scoreMode && session.rushServed >= activeGameMode.targetOrders) {
+        finishRushMode("5品完走！おめでとう！");
+        return;
       }
-      const multiplier = Math.min(3, 1 + Math.floor(session.rushCombo / 3) * 0.5);
+
+      const multiplier = Math.min(activeGameMode.maxMultiplier, 1 + Math.floor(session.rushCombo / 3) * 0.5);
       const isSpeedBonus = session.missCount === 0 && elapsed <= recipe.targetTime;
       const gained = Math.round((isSpeedBonus ? 200 : 120) * multiplier);
       session.rushScore += gained;
-      if (isSpeedBonus) {
-        session.rushTimeLeft += 5;
-        showRushToast(`SPEED BONUS! +5s / +${gained}pt (${multiplier.toFixed(1)}倍)`);
-      } else {
+
+      if (activeGameMode.initialTime !== null && isSpeedBonus && activeGameMode.speedBonusSec > 0) {
+        session.rushTimeLeft += activeGameMode.speedBonusSec;
+        showRushToast(`SPEED BONUS! +${activeGameMode.speedBonusSec}s / +${gained}pt (${multiplier.toFixed(1)}倍)`);
+      } else if (activeGameMode.scoreMode) {
         showRushToast(`提供完了！ +${gained}pt (${multiplier.toFixed(1)}倍)`);
+      } else {
+        showRushToast(`${session.rushServed}/${activeGameMode.targetOrders}品 クリア！`);
       }
       updateRushHUD();
       beginOrder(pickNextRushRecipe());
@@ -2415,31 +1775,21 @@
     }
 
     const isGuest = !currentUser || currentUser === "ゲスト";
-
     if (!isGuest) {
       stats.clears[recipe.id] = (stats.clears[recipe.id] || 0) + 1;
-      if (!stats.bestTimes[recipe.id] || elapsed < stats.bestTimes[recipe.id]) {
-        stats.bestTimes[recipe.id] = elapsed;
-      }
-      if (session.missCount === 0 && stats.missHistory[recipe.id] > 0) {
-        stats.missHistory[recipe.id] = Math.max(0, stats.missHistory[recipe.id] - 1);
-      }
+      if (!stats.bestTimes[recipe.id] || elapsed < stats.bestTimes[recipe.id]) stats.bestTimes[recipe.id] = elapsed;
+      if (session.missCount === 0 && stats.missHistory[recipe.id] > 0) stats.missHistory[recipe.id] = Math.max(0, stats.missHistory[recipe.id] - 1);
       saveStats();
     }
 
     let rank = "B";
-    if (session.missCount === 0 && elapsed <= recipe.targetTime) {
-      rank = "S";
-    } else if (session.missCount <= 1 && elapsed <= recipe.targetTime * 1.35) {
-      rank = "A";
-    }
+    if (session.missCount === 0 && elapsed <= recipe.targetTime) rank = "S";
+    else if (session.missCount <= 1 && elapsed <= recipe.targetTime * 1.35) rank = "A";
 
     document.getElementById("result-rank").textContent = rank;
     document.getElementById("result-product-name").textContent = recipe.name;
     document.getElementById("result-time").textContent = `${elapsed.toFixed(1)}s`;
-    document.getElementById("result-best").textContent = isGuest
-      ? "記録なし"
-      : `${stats.bestTimes[recipe.id].toFixed(1)}s`;
+    document.getElementById("result-best").textContent = isGuest ? "記録なし" : `${stats.bestTimes[recipe.id].toFixed(1)}s`;
     document.getElementById("result-miss").textContent = `${session.missCount}回`;
 
     const modeLabelMap = {
@@ -2456,27 +1806,23 @@
       reason: session.currentOrderMisses.length > 0 ? session.currentOrderMisses.join("、") : ""
     });
 
-    const isLastOrder = session.queueIndex + 1 >= session.queue.length;
-    if (isLastOrder) {
+    if (session.queueIndex + 1 >= session.queue.length) {
       const totalMiss = session.sessionLogs.reduce((acc, item) => {
         const m = item.correctNote.match(/ミス:(\d+)回/);
         return acc + (m ? Number(m[1]) : 0);
       }, 0);
-      const summaryText = session.mode === "single"
-        ? `${recipe.name} / ランク${rank} (${elapsed.toFixed(1)}s・ミス${session.missCount}回)`
-        : `${session.sessionLogs.length}品完了 / 合計ミス${totalMiss}回`;
-
       sendPlayLogToGAS({
         timestamp: formatTimestamp(new Date()),
         userName: isGuest ? "ゲスト" : currentUser,
         mode: modeLabelMap[session.mode] || session.mode,
-        resultText: summaryText,
+        resultText: session.mode === "single"
+          ? `${recipe.name} / ランク${rank} (${elapsed.toFixed(1)}s・ミス${session.missCount}回)`
+          : `${session.sessionLogs.length}品完了 / 合計ミス${totalMiss}回`,
         questions: session.sessionLogs
       });
     }
 
-    const hasNext = session.queueIndex + 1 < session.queue.length;
-    document.getElementById("btn-next-order").textContent = hasNext ? "次のオーダーへ (BUMP)" : "ホームへ戻る (BUMP)";
+    document.getElementById("btn-next-order").textContent = session.queueIndex + 1 < session.queue.length ? "次のオーダーへ (BUMP)" : "ホームへ戻る (BUMP)";
     document.getElementById("modal-result").classList.add("active");
   }
 
@@ -2484,19 +1830,10 @@
     const recipe = session.recipe;
     if (!recipe) return;
     document.getElementById("recipe-modal-title").textContent = `${recipe.name} [KVS: ${recipe.kvs}]`;
-    const bunName = BUN_TYPES[recipe.bun]?.name || "";
-    const heatName = HEAT_TYPES[recipe.heat]?.name || "";
-    const wrapName = WRAP_TYPES[recipe.wrap]?.name || "";
-    const layoutText = getRecipeLayout(recipe).summary;
-    const heatLine = (recipe.shift === "morning" && recipe.bun === "muffin")
-      ? "ストック使用"
-      : heatName;
-
+    const heatLine = (recipe.shift === "morning" && recipe.bun === "muffin") ? "ストック使用" : (HEAT_TYPES[recipe.heat]?.name || "");
     document.getElementById("recipe-prep-info").innerHTML =
-      `包装: ${wrapName}<br>バンズ: ${bunName} / 温め方: ${heatLine}<br>配置: ${layoutText}`;
-
-    const listEl = document.getElementById("recipe-steps-list");
-    listEl.innerHTML = recipe.steps.map(s => `<li>${s.label}</li>`).join("");
+      `包装: ${WRAP_TYPES[recipe.wrap]?.name || ""}<br>バンズ: ${BUN_TYPES[recipe.bun]?.name || ""} / 温め方: ${heatLine}<br>配置: ${getRecipeLayout(recipe).summary}`;
+    document.getElementById("recipe-steps-list").innerHTML = recipe.steps.map(s => `<li>${s.label}</li>`).join("");
     document.getElementById("modal-recipe").classList.add("active");
   }
 
@@ -2522,7 +1859,6 @@
         submitBtn.textContent = "ログインして開始";
         matched = findMatchingRosterName(inputVal);
       }
-
       if (matched) {
         errorEl.textContent = "";
         loginAsUser(matched, true);
@@ -2533,10 +1869,8 @@
 
     document.getElementById("btn-guest-login").addEventListener("click", loginAsGuest);
     document.getElementById("btn-logout").addEventListener("click", logout);
-
     document.getElementById("btn-open-admin-login").addEventListener("click", openAdminAuthModal);
     document.getElementById("btn-open-admin").addEventListener("click", openAdminAuthModal);
-
     document.getElementById("btn-open-study").addEventListener("click", openStudyView);
     document.getElementById("btn-study-back").addEventListener("click", () => {
       renderHome();
@@ -2575,7 +1909,6 @@
     document.getElementById("btn-time-attack").addEventListener("click", startTimeAttack);
     document.getElementById("btn-weakness").addEventListener("click", openWeaknessModal);
     document.getElementById("btn-weakness-random").addEventListener("click", startWeaknessRandom);
-
     document.getElementById("btn-prep-quit").addEventListener("click", quitGame);
     document.getElementById("btn-play-quit").addEventListener("click", quitGame);
 
@@ -2591,11 +1924,8 @@
 
     document.getElementById("btn-retry").addEventListener("click", () => {
       document.getElementById("modal-result").classList.remove("active");
-      if (session.mode === "rush") {
-        startRushMode();
-      } else {
-        beginOrder(session.recipe);
-      }
+      if (session.mode === "rush") startRushMode(activeGameMode);
+      else beginOrder(session.recipe);
     });
 
     document.getElementById("btn-next-order").addEventListener("click", () => {
@@ -2613,14 +1943,11 @@
     });
 
     document.querySelectorAll(".btn-close-modal").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById(btn.dataset.close).classList.remove("active");
-      });
+      btn.addEventListener("click", () => document.getElementById(btn.dataset.close).classList.remove("active"));
     });
 
     document.getElementById("btn-admin-login").addEventListener("click", () => {
-      const pw = document.getElementById("admin-password-input").value;
-      if (pw === ADMIN_PASS) {
+      if (document.getElementById("admin-password-input").value === ADMIN_PASS) {
         document.getElementById("modal-admin-auth").classList.remove("active");
         window.location.href = ADMIN_SHEET_URL;
       } else {
@@ -2629,16 +1956,22 @@
     });
   }
 
-  function getRushBestScore() {
-    if (!currentUser || currentUser === "ゲスト") return 0;
-    return Number(localStorage.getItem(STORAGE_KEY_RUSH_BEST_PREFIX + normalizeName(currentUser)) || 0);
+  function getModeBestKey(modeId) {
+    return `${STORAGE_KEY_RUSH_BEST_PREFIX}${modeId}_${normalizeName(currentUser)}`;
   }
 
-  function saveRushBestScore(score) {
+  function getRushBestScore(modeId = activeGameMode.id) {
+    if (!currentUser || currentUser === "ゲスト") return 0;
+    return Number(localStorage.getItem(getModeBestKey(modeId)) || 0);
+  }
+
+  function saveRushBestScore(value, modeId = activeGameMode.id, isLowerBetter = false) {
     if (!currentUser || currentUser === "ゲスト") return;
-    const prev = getRushBestScore();
-    if (score > prev) {
-      localStorage.setItem(STORAGE_KEY_RUSH_BEST_PREFIX + normalizeName(currentUser), String(score));
+    const prev = getRushBestScore(modeId);
+    if (isLowerBetter) {
+      if (prev === 0 || value < prev) localStorage.setItem(getModeBestKey(modeId), String(value));
+    } else if (value > prev) {
+      localStorage.setItem(getModeBestKey(modeId), String(value));
     }
   }
 
@@ -2650,24 +1983,30 @@
     return "見習いクルー";
   }
 
+  function formatModeBestLabel(mode) {
+    const best = getRushBestScore(mode.id);
+    if (!best) return "最高: まだなし";
+    return mode.scoreMode ? `最高: ${best} pt` : `最速: ${best.toFixed(1)}s`;
+  }
+
   function ensureRushUI() {
     if (!document.getElementById("rush-launch-bar")) {
       const listEl = document.getElementById("menu-list");
       if (listEl && listEl.parentElement) {
-        const bar = document.createElement("div");
-        bar.id = "rush-launch-bar";
-        bar.className = "rush-launch-bar";
-        bar.innerHTML = `
-          <div class="rush-launch-info">
-            <span class="rush-launch-title">🔥 ピークタイム・ラッシュ！</span>
-            <span id="rush-best-label" class="rush-launch-sub">90秒スコアアタック / 最高: 0 pt</span>
+        const panel = document.createElement("div");
+        panel.id = "rush-launch-bar";
+        panel.className = "game-modes-panel";
+        panel.innerHTML = `
+          <div class="game-modes-header">
+            <span class="game-modes-title">🎮 ゲームモード・チャレンジ</span>
+            <span class="game-modes-sub">難易度を選んで挑戦！</span>
           </div>
-          <button type="button" id="btn-start-rush" class="btn-rush-start">営業スタート</button>
+          <div id="game-modes-grid" class="game-modes-grid"></div>
         `;
-        listEl.parentElement.insertBefore(bar, listEl);
-        bar.querySelector("#btn-start-rush").addEventListener("click", startRushMode);
+        listEl.parentElement.insertBefore(panel, listEl);
       }
     }
+    renderGameModeCards();
 
     ["view-prep", "view-play"].forEach(viewId => {
       const view = document.getElementById(viewId);
@@ -2675,8 +2014,8 @@
         const hud = document.createElement("div");
         hud.className = "rush-hud";
         hud.innerHTML = `
-          <span class="rush-hud-item">⏱ <span class="rush-hud-time">90.0</span>s</span>
-          <span class="rush-hud-item">💰 <span class="rush-hud-score">0</span>pt</span>
+          <span class="rush-hud-item">⏱ <span class="rush-hud-time">90.0</span></span>
+          <span class="rush-hud-item">💰 <span class="rush-hud-score">0</span></span>
           <span class="rush-hud-item rush-hud-combo">🔥 <span class="rush-hud-combo-val">0</span></span>
           <span class="rush-hud-hearts">♥♥♥</span>
         `;
@@ -2692,15 +2031,34 @@
     }
   }
 
+  function renderGameModeCards() {
+    const grid = document.getElementById("game-modes-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    GAME_MODES.forEach(mode => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `game-mode-card ${mode.cardClass}`;
+      btn.innerHTML = `
+        <div>
+          <div class="gm-stars">${mode.stars}</div>
+          <div class="gm-name">${mode.name}</div>
+          <div class="gm-desc">${mode.desc}</div>
+        </div>
+        <div class="gm-best">${formatModeBestLabel(mode)}</div>
+      `;
+      btn.addEventListener("click", () => startRushMode(mode));
+      grid.appendChild(btn);
+    });
+  }
+
   function showRushToast(text) {
     const toast = document.getElementById("rush-toast");
     if (!toast) return;
     toast.textContent = text;
     toast.classList.add("show");
     clearTimeout(toast._hideTimer);
-    toast._hideTimer = setTimeout(() => {
-      toast.classList.remove("show");
-    }, 1100);
+    toast._hideTimer = setTimeout(() => toast.classList.remove("show"), 1100);
   }
 
   function updateRushHUD() {
@@ -2709,13 +2067,21 @@
       if (!session.rushActive) return;
 
       const timeEl = hud.querySelector(".rush-hud-time");
-      timeEl.textContent = Math.max(0, session.rushTimeLeft).toFixed(1);
-      timeEl.classList.toggle("danger", session.rushTimeLeft <= 15);
+      if (activeGameMode.initialTime !== null) {
+        timeEl.textContent = `${Math.max(0, session.rushTimeLeft).toFixed(1)}s`;
+        timeEl.classList.toggle("danger", session.rushTimeLeft <= 15);
+      } else {
+        timeEl.textContent = `${session.rushTimeLeft.toFixed(1)}s`;
+        timeEl.classList.remove("danger");
+      }
 
-      hud.querySelector(".rush-hud-score").textContent = session.rushScore;
+      hud.querySelector(".rush-hud-score").textContent = activeGameMode.scoreMode
+        ? `${session.rushScore}pt`
+        : `${session.rushServed}/${activeGameMode.targetOrders}`;
       hud.querySelector(".rush-hud-combo-val").textContent = session.rushCombo;
-      hud.querySelector(".rush-hud-hearts").textContent =
-        "♥".repeat(Math.max(0, session.rushLives)) + "♡".repeat(Math.max(0, RUSH_MAX_LIVES - session.rushLives));
+      hud.querySelector(".rush-hud-hearts").textContent = activeGameMode.lives >= 99
+        ? "∞"
+        : "♥".repeat(Math.max(0, session.rushLives)) + "♡".repeat(Math.max(0, activeGameMode.lives - session.rushLives));
     });
   }
 
@@ -2724,16 +2090,25 @@
     return pool[Math.floor(Math.random() * pool.length)];
   }
 
-  function startRushMode() {
+  function startRushMode(mode = GAME_MODES[2]) {
+    activeGameMode = mode;
     ensureRushUI();
+
+    assistEnabled = mode.forceAssist;
+    const assistBtn = document.getElementById("btn-toggle-assist");
+    if (assistBtn) {
+      assistBtn.textContent = assistEnabled ? "ガイドON" : "ガイドOFF";
+      assistBtn.classList.toggle("active", assistEnabled);
+    }
+
     session.mode = "rush";
     session.rushActive = true;
-    session.rushTimeLeft = RUSH_INITIAL_TIME;
+    session.rushTimeLeft = mode.initialTime !== null ? mode.initialTime : 0;
     session.rushScore = 0;
     session.rushCombo = 0;
     session.rushMaxCombo = 0;
     session.rushServed = 0;
-    session.rushLives = RUSH_MAX_LIVES;
+    session.rushLives = mode.lives;
     session.sessionLogs = [];
     session.queue = [];
     session.queueIndex = 0;
@@ -2741,15 +2116,18 @@
     if (session.rushTimerId) clearInterval(session.rushTimerId);
     session.rushTimerId = setInterval(() => {
       if (!session.rushActive) return;
-      session.rushTimeLeft -= 0.1;
-      updateRushHUD();
-      if (session.rushTimeLeft <= 0) {
-        finishRushMode("タイムアップ！（営業時間終了）");
+      if (mode.initialTime !== null) {
+        session.rushTimeLeft -= 0.1;
+        updateRushHUD();
+        if (session.rushTimeLeft <= 0) finishRushMode("タイムアップ！（営業時間終了）");
+      } else {
+        session.rushTimeLeft += 0.1;
+        updateRushHUD();
       }
     }, 100);
 
     updateRushHUD();
-    showRushToast("営業スタート！90秒間ラッシュ！");
+    showRushToast(`${mode.name} スタート！`);
     beginOrder(pickNextRushRecipe());
   }
 
@@ -2760,14 +2138,33 @@
     if (session.timerId) clearInterval(session.timerId);
     updateRushHUD();
 
-    saveRushBestScore(session.rushScore);
-    const best = getRushBestScore();
-    const title = getRushTitle(session.rushScore);
+    const mode = activeGameMode;
+    let rankText = "";
+    let resultTimeText = "";
+    let resultBestText = "";
+    let logResultText = "";
 
-    document.getElementById("result-rank").textContent = title;
-    document.getElementById("result-product-name").textContent = reasonText;
-    document.getElementById("result-time").textContent = `${session.rushServed}品提供`;
-    document.getElementById("result-best").textContent = `最高: ${best} pt`;
+    if (!mode.scoreMode) {
+      const clearTime = Number(session.rushTimeLeft.toFixed(1));
+      saveRushBestScore(clearTime, mode.id, true);
+      const best = getRushBestScore(mode.id);
+      rankText = clearTime <= 60 ? "Sランク" : clearTime <= 90 ? "Aランク" : "Bランク";
+      resultTimeText = `${clearTime.toFixed(1)}s`;
+      resultBestText = best ? `最速: ${best.toFixed(1)}s` : "記録なし";
+      logResultText = `タイム:${clearTime.toFixed(1)}s / 最大${session.rushMaxCombo}コンボ / 評価:${rankText}`;
+    } else {
+      saveRushBestScore(session.rushScore, mode.id, false);
+      const best = getRushBestScore(mode.id);
+      rankText = getRushTitle(session.rushScore);
+      resultTimeText = `${session.rushServed}品提供`;
+      resultBestText = `最高: ${best} pt`;
+      logResultText = `スコア:${session.rushScore}pt / ${session.rushServed}品 / 最大${session.rushMaxCombo}コンボ / 称号:${rankText}`;
+    }
+
+    document.getElementById("result-rank").textContent = rankText;
+    document.getElementById("result-product-name").textContent = `${mode.name}：${reasonText}`;
+    document.getElementById("result-time").textContent = resultTimeText;
+    document.getElementById("result-best").textContent = resultBestText;
     document.getElementById("result-miss").textContent = `最大${session.rushMaxCombo}コンボ`;
     document.getElementById("btn-next-order").textContent = "ホームへ戻る";
     document.getElementById("modal-result").classList.add("active");
@@ -2776,8 +2173,8 @@
     sendPlayLogToGAS({
       timestamp: formatTimestamp(new Date()),
       userName: isGuest ? "ゲスト" : currentUser,
-      mode: currentShift === "morning" ? "朝ラッシュ(90s)" : "昼ラッシュ(90s)",
-      resultText: `スコア:${session.rushScore}pt / ${session.rushServed}品 / 最大${session.rushMaxCombo}コンボ / 称号:${title}`,
+      mode: `${currentShift === "morning" ? "朝" : "昼"}[${mode.name}]`,
+      resultText: logResultText,
       questions: []
     });
   }
@@ -2793,8 +2190,7 @@
 
   function formatTimestamp(date) {
     const pad = n => String(n).padStart(2, "0");
-    return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ` +
-           `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   }
 
   function sendPlayLogToGAS(payload) {
@@ -2802,9 +2198,7 @@
     fetch(GAS_WEBAPP_URL, {
       method: "POST",
       mode: "no-cors",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     }).catch(err => console.error("GAS送信エラー:", err));
   }
