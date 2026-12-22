@@ -811,6 +811,7 @@
   async function init() {
     ensureWeaknessModal();
     ensureRushUI();
+    hideTimeAttackButton();
     bindEvents();
     setupIdleMonitor();
     await syncRosterFromCloud();
@@ -831,6 +832,11 @@
       localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
       showView("view-login");
     }
+  }
+
+  function hideTimeAttackButton() {
+    const taBtn = document.getElementById("btn-time-attack");
+    if (taBtn) taBtn.style.display = "none";
   }
 
   function ensureWeaknessModal() {
@@ -1058,6 +1064,7 @@
   }
 
   function renderHome() {
+    hideTimeAttackButton();
     const listEl = document.getElementById("menu-list");
     const filtered = RECIPES.filter(r => r.shift === currentShift);
     document.getElementById("list-category-title").textContent =
@@ -1244,17 +1251,6 @@
     beginOrder(recipe);
   }
 
-  function startTimeAttack() {
-    const pool = RECIPES.filter(r => r.shift === currentShift);
-    if (pool.length === 0) return;
-    session.mode = "timeattack";
-    session.rushActive = false;
-    updateRushHUD();
-    session.queue = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
-    session.queueIndex = 0;
-    beginOrder(session.queue[0]);
-  }
-
   function getWeakRecipesSorted() {
     return RECIPES.filter(r => (stats.missHistory[r.id] || 0) > 0)
       .sort((a, b) => (stats.missHistory[b.id] || 0) - (stats.missHistory[a.id] || 0));
@@ -1324,6 +1320,28 @@
     beginOrder(session.queue[0]);
   }
 
+  function updateOrderSpotlight() {
+    const recipe = session.recipe;
+    if (!recipe) return;
+    const prefix = session.rushActive
+      ? `${session.rushServed + 1}品目`
+      : (session.mode !== "single" ? `${session.queueIndex + 1}/${session.queue.length}品目` : "オーダー");
+
+    document.querySelectorAll(".order-spotlight").forEach(el => {
+      el.querySelector(".os-badge").textContent = prefix;
+      el.querySelector(".os-name").textContent = recipe.name;
+      el.querySelector(".os-kvs").textContent = `KVS: ${recipe.kvs}`;
+    });
+
+    const headerLabel = session.rushActive
+      ? `[${session.rushServed + 1}品目] ${recipe.name}`
+      : (session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ${recipe.name}` : recipe.name);
+    const prepKvs = document.getElementById("prep-kvs-name");
+    const playKvs = document.getElementById("play-kvs-name");
+    if (prepKvs) prepKvs.textContent = headerLabel;
+    if (playKvs) playKvs.textContent = headerLabel;
+  }
+
   function beginOrder(recipe) {
     session.recipe = recipe;
     session.stepIndex = 0;
@@ -1342,6 +1360,7 @@
 
     session.prepQueue = (recipe.shift === "morning" && recipe.bun === "muffin") ? ["wrap", "bun"] : ["wrap", "bun", "heat"];
     session.prepStep = 0;
+    updateOrderSpotlight();
     renderPrepStep();
     showView("view-prep");
   }
@@ -1354,10 +1373,7 @@
 
   function renderPrepStep() {
     const recipe = session.recipe;
-    const prefix = session.rushActive
-      ? `[${session.rushServed + 1}品目] `
-      : (session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "");
-    document.getElementById("prep-kvs-name").textContent = `${prefix}${recipe.kvs}`;
+    updateOrderSpotlight();
     document.getElementById("prep-step-dots").innerHTML = session.prepQueue
       .map((_, i) => `<span class="step-dot ${i === session.prepStep ? "active" : ""}"></span>`).join("");
 
@@ -1446,11 +1462,7 @@
   }
 
   function enterPlayStage() {
-    const recipe = session.recipe;
-    const prefix = session.rushActive
-      ? `[${session.rushServed + 1}品目] `
-      : (session.mode !== "single" ? `[${session.queueIndex + 1}/${session.queue.length}] ` : "");
-    document.getElementById("play-kvs-name").textContent = `${prefix}${recipe.kvs}`;
+    updateOrderSpotlight();
     renderIngredientPalette();
     updateSelectionUI();
     renderWorkbench();
@@ -1745,8 +1757,22 @@
     clearInterval(session.timerId);
     const elapsed = (performance.now() - session.startTime) / 1000;
     const recipe = session.recipe;
+    const isGuest = !currentUser || currentUser === "ゲスト";
 
     if (session.rushActive) {
+      let isNewBest = false;
+      if (!isGuest) {
+        stats.clears[recipe.id] = (stats.clears[recipe.id] || 0) + 1;
+        if (!stats.bestTimes[recipe.id] || elapsed < stats.bestTimes[recipe.id]) {
+          stats.bestTimes[recipe.id] = elapsed;
+          isNewBest = true;
+        }
+        if (session.missCount === 0 && stats.missHistory[recipe.id] > 0) {
+          stats.missHistory[recipe.id] = Math.max(0, stats.missHistory[recipe.id] - 1);
+        }
+        saveStats();
+      }
+
       session.rushServed++;
       session.rushCombo++;
       if (session.rushCombo > session.rushMaxCombo) session.rushMaxCombo = session.rushCombo;
@@ -1761,20 +1787,20 @@
       const gained = Math.round((isSpeedBonus ? 200 : 120) * multiplier);
       session.rushScore += gained;
 
+      const bestBadge = isNewBest ? " 🏆ベスト更新!" : "";
       if (activeGameMode.initialTime !== null && isSpeedBonus && activeGameMode.speedBonusSec > 0) {
         session.rushTimeLeft += activeGameMode.speedBonusSec;
-        showRushToast(`SPEED BONUS! +${activeGameMode.speedBonusSec}s / +${gained}pt (${multiplier.toFixed(1)}倍)`);
+        showRushToast(`SPEED BONUS! +${activeGameMode.speedBonusSec}s / +${gained}pt${bestBadge}`);
       } else if (activeGameMode.scoreMode) {
-        showRushToast(`提供完了！ +${gained}pt (${multiplier.toFixed(1)}倍)`);
+        showRushToast(`提供完了！ +${gained}pt (${multiplier.toFixed(1)}倍)${bestBadge}`);
       } else {
-        showRushToast(`${session.rushServed}/${activeGameMode.targetOrders}品 クリア！`);
+        showRushToast(`${session.rushServed}/${activeGameMode.targetOrders}品 クリア！${bestBadge}`);
       }
       updateRushHUD();
       beginOrder(pickNextRushRecipe());
       return;
     }
 
-    const isGuest = !currentUser || currentUser === "ゲスト";
     if (!isGuest) {
       stats.clears[recipe.id] = (stats.clears[recipe.id] || 0) + 1;
       if (!stats.bestTimes[recipe.id] || elapsed < stats.bestTimes[recipe.id]) stats.bestTimes[recipe.id] = elapsed;
@@ -1794,7 +1820,6 @@
 
     const modeLabelMap = {
       single: currentShift === "morning" ? "朝トレ(単発)" : "クルトレ(単発)",
-      timeattack: currentShift === "morning" ? "朝トレ(3連続TA)" : "クルトレ(3連続TA)",
       weakness: "苦手克服モード"
     };
 
@@ -1906,7 +1931,6 @@
       });
     });
 
-    document.getElementById("btn-time-attack").addEventListener("click", startTimeAttack);
     document.getElementById("btn-weakness").addEventListener("click", openWeaknessModal);
     document.getElementById("btn-weakness-random").addEventListener("click", startWeaknessRandom);
     document.getElementById("btn-prep-quit").addEventListener("click", quitGame);
@@ -2021,6 +2045,21 @@
         `;
         view.insertBefore(hud, view.firstChild);
       }
+      if (view && !view.querySelector(".order-spotlight")) {
+        const bar = document.createElement("div");
+        bar.className = "order-spotlight";
+        bar.innerHTML = `
+          <span class="os-badge">オーダー</span>
+          <span class="os-name">---</span>
+          <span class="os-kvs">KVS: ---</span>
+        `;
+        const hudEl = view.querySelector(".rush-hud");
+        if (hudEl && hudEl.nextSibling) {
+          view.insertBefore(bar, hudEl.nextSibling);
+        } else {
+          view.insertBefore(bar, view.firstChild);
+        }
+      }
     });
 
     if (!document.getElementById("rush-toast")) {
@@ -2058,7 +2097,7 @@
     toast.textContent = text;
     toast.classList.add("show");
     clearTimeout(toast._hideTimer);
-    toast._hideTimer = setTimeout(() => toast.classList.remove("show"), 1100);
+    toast._hideTimer = setTimeout(() => toast.classList.remove("show"), 1200);
   }
 
   function updateRushHUD() {
