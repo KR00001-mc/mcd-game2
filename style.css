@@ -1916,30 +1916,47 @@ body.tablet-mode {
   font-size: 15px;
 }
 
-body.tablet-mode .view {
+/* 外枠の横幅制限をすべて解除してiPadの画面幅いっぱいに広げる */
+body.tablet-mode #app,
+body.tablet-mode .app,
+body.tablet-mode .app-container,
+body.tablet-mode .container,
+body.tablet-mode main,
+body.tablet-mode .view,
+body.tablet-mode header,
+body.tablet-mode .app-header {
   max-width: 1080px !important;
   width: 100% !important;
-  margin: 0 auto !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box !important;
+}
+
+body.tablet-mode .view {
   padding-left: 18px !important;
   padding-right: 18px !important;
-  box-sizing: border-box;
 }
 
+/* ホーム画面：ゲームモードを横3列（または画面幅に応じて2〜3列） */
 body.tablet-mode .game-modes-grid {
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 12px !important;
 }
 
+/* ホーム画面：商品一覧を2列グリッド化 */
 body.tablet-mode #menu-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-  gap: 12px;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
 }
 
 body.tablet-mode .menu-card {
-  padding: 14px;
+  padding: 14px !important;
+  margin: 0 !important;
 }
 
+/* 準備画面：選択肢を横3〜4列で見やすく配置 */
 body.tablet-mode #prep-options {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
@@ -1947,28 +1964,29 @@ body.tablet-mode #prep-options {
 }
 
 body.tablet-mode .prep-option-card {
-  padding: 16px 12px;
+  padding: 16px 12px !important;
 }
 
+/* プレイ画面：調理台とパレットを見やすく拡大 */
 body.tablet-mode .order-spotlight {
-  padding: 12px 16px;
+  padding: 12px 16px !important;
 }
 
 body.tablet-mode .os-name {
-  font-size: 18px;
+  font-size: 18px !important;
 }
 
 body.tablet-mode .os-kvs {
-  font-size: 13px;
+  font-size: 13px !important;
 }
 
 body.tablet-mode #wrap-sheet {
-  min-height: 260px;
-  padding: 24px 16px;
+  min-height: 260px !important;
+  padding: 24px 16px !important;
 }
 
 body.tablet-mode #buns-stage {
-  gap: 28px;
+  gap: 28px !important;
 }
 
 body.tablet-mode #ingredient-palette {
@@ -1978,19 +1996,21 @@ body.tablet-mode #ingredient-palette {
 }
 
 body.tablet-mode .ing-slot {
-  padding: 10px 6px;
+  padding: 10px 6px !important;
 }
 
 body.tablet-mode .ing-tag {
-  font-size: 11px;
+  font-size: 11px !important;
 }
 
+/* 学習・図鑑モードも2列で見やすく */
 body.tablet-mode #study-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 14px;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
 }
 
+/* モーダルも広げる */
 body.tablet-mode .modal-card {
-  max-width: 640px !important;
+  max-width: 680px !important;
 }
