@@ -1871,3 +1871,126 @@ body {
   font-weight: 800;
   color: #34d399;
 }
+
+/* ===== 画面サイズ切り替えスイッチ（スマホ / タブレット） ===== */
+.view-mode-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px auto 12px;
+  padding: 6px 12px;
+  max-width: 360px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+}
+
+.vm-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #4b5563;
+}
+
+.view-mode-btn {
+  padding: 6px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: #fff;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.view-mode-btn.active {
+  background: #da291c;
+  color: #fff;
+  border-color: #da291c;
+  box-shadow: 0 2px 6px rgba(218, 41, 28, 0.3);
+}
+
+/* ===== タブレット(iPad)モード専用レイアウト ===== */
+body.tablet-mode {
+  font-size: 15px;
+}
+
+body.tablet-mode .view {
+  max-width: 1080px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding-left: 18px !important;
+  padding-right: 18px !important;
+  box-sizing: border-box;
+}
+
+body.tablet-mode .game-modes-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+body.tablet-mode #menu-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+body.tablet-mode .menu-card {
+  padding: 14px;
+}
+
+body.tablet-mode #prep-options {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  gap: 14px !important;
+}
+
+body.tablet-mode .prep-option-card {
+  padding: 16px 12px;
+}
+
+body.tablet-mode .order-spotlight {
+  padding: 12px 16px;
+}
+
+body.tablet-mode .os-name {
+  font-size: 18px;
+}
+
+body.tablet-mode .os-kvs {
+  font-size: 13px;
+}
+
+body.tablet-mode #wrap-sheet {
+  min-height: 260px;
+  padding: 24px 16px;
+}
+
+body.tablet-mode #buns-stage {
+  gap: 28px;
+}
+
+body.tablet-mode #ingredient-palette {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)) !important;
+  gap: 10px !important;
+}
+
+body.tablet-mode .ing-slot {
+  padding: 10px 6px;
+}
+
+body.tablet-mode .ing-tag {
+  font-size: 11px;
+}
+
+body.tablet-mode #study-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 14px;
+}
+
+body.tablet-mode .modal-card {
+  max-width: 640px !important;
+}

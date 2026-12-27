@@ -5,6 +5,7 @@
   const STORAGE_KEY_LAST_ACTIVE = "mcd_kitchen_last_active_v1";
   const STORAGE_KEY_STUDY_CHECKS = "mcd_kitchen_study_checks_v1";
   const STORAGE_KEY_RUSH_BEST_PREFIX = "mcd_kitchen_rush_best_user_";
+  const STORAGE_KEY_VIEW_MODE = "mcd_kitchen_view_mode_v1";
   const IDLE_TIMEOUT_MS = 20 * 60 * 1000;
   const ADMIN_PASS = "197107";
   const ADMIN_SHEET_URL = "https://docs.google.com/spreadsheets/d/1zVrJH6fX9nBimHYlcc_eExBd3yzW4y_lviB2EVcjgLk/edit?gid=0#gid=0";
@@ -809,6 +810,8 @@
   };
 
   async function init() {
+    applyViewMode(loadViewMode());
+    ensureViewModeToggle();
     ensureWeaknessModal();
     ensureRushUI();
     hideTimeAttackButton();
@@ -832,6 +835,52 @@
       localStorage.removeItem(STORAGE_KEY_LAST_ACTIVE);
       showView("view-login");
     }
+  }
+
+  function loadViewMode() {
+    const saved = localStorage.getItem(STORAGE_KEY_VIEW_MODE);
+    return saved === "tablet" ? "tablet" : "mobile";
+  }
+
+  function applyViewMode(mode) {
+    const isTablet = mode === "tablet";
+    document.body.classList.toggle("tablet-mode", isTablet);
+    localStorage.setItem(STORAGE_KEY_VIEW_MODE, isTablet ? "tablet" : "mobile");
+
+    document.querySelectorAll(".view-mode-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.mode === (isTablet ? "tablet" : "mobile"));
+    });
+  }
+
+  function ensureViewModeToggle() {
+    const targets = [
+      document.getElementById("view-login"),
+      document.getElementById("view-home")
+    ];
+    targets.forEach((view, idx) => {
+      if (!view || view.querySelector(".view-mode-switcher")) return;
+      const box = document.createElement("div");
+      box.className = "view-mode-switcher";
+      box.innerHTML = `
+        <span class="vm-label">画面サイズ:</span>
+        <button type="button" class="view-mode-btn" data-mode="mobile">📱 スマホ</button>
+        <button type="button" class="view-mode-btn" data-mode="tablet">💻 タブレット(iPad)</button>
+      `;
+      box.querySelectorAll(".view-mode-btn").forEach(btn => {
+        btn.addEventListener("click", () => applyViewMode(btn.dataset.mode));
+      });
+      if (idx === 0) {
+        view.insertBefore(box, view.firstChild);
+      } else {
+        const listEl = document.getElementById("menu-list");
+        if (listEl && listEl.parentElement) {
+          listEl.parentElement.insertBefore(box, listEl.parentElement.firstChild);
+        } else {
+          view.insertBefore(box, view.firstChild);
+        }
+      }
+    });
+    applyViewMode(loadViewMode());
   }
 
   function hideTimeAttackButton() {
@@ -1065,6 +1114,7 @@
 
   function renderHome() {
     hideTimeAttackButton();
+    ensureViewModeToggle();
     const listEl = document.getElementById("menu-list");
     const filtered = RECIPES.filter(r => r.shift === currentShift);
     document.getElementById("list-category-title").textContent =
@@ -1606,6 +1656,7 @@
     const wrap = WRAP_TYPES[recipe.wrap] || WRAP_TYPES.wrap_hb;
     const bunType = BUN_TYPES[recipe.bun] || BUN_TYPES.regular;
     const layoutCfg = getRecipeLayout(recipe);
+    const isTablet = document.body.classList.contains("tablet-mode");
 
     const sheetEl = document.getElementById("wrap-sheet");
     sheetEl.style.backgroundColor = wrap.bg;
@@ -1622,7 +1673,8 @@
     layoutCfg.slots.forEach((slot, slotIdx) => {
       const col = document.createElement("div");
       col.className = "bun-column";
-      const diskSize = totalSlots === 3 ? 96 : isVertical ? 108 : 122;
+      const baseSize = totalSlots === 3 ? 96 : isVertical ? 108 : 122;
+      const diskSize = isTablet ? Math.round(baseSize * 1.25) : baseSize;
 
       const disk = document.createElement("div");
       disk.className = `bun-disk ${bunType.surface} ${session.mergedSlots[slot] ? "merged" : ""}`;
