@@ -1913,31 +1913,27 @@ body {
 
 /* ===== タブレット(iPad)モード専用レイアウト ===== */
 body.tablet-mode {
+  max-width: 1080px !important;
+  width: 100% !important;
   font-size: 15px;
 }
 
-/* 外枠の横幅制限をすべて解除してiPadの画面幅いっぱいに広げる */
 body.tablet-mode #app,
-body.tablet-mode .app,
-body.tablet-mode .app-container,
-body.tablet-mode .container,
-body.tablet-mode main,
-body.tablet-mode .view,
-body.tablet-mode header,
-body.tablet-mode .app-header {
+body.tablet-mode .view {
   max-width: 1080px !important;
   width: 100% !important;
   margin-left: auto !important;
   margin-right: auto !important;
-  box-sizing: border-box !important;
 }
 
-body.tablet-mode .view {
+body.tablet-mode .home-content,
+body.tablet-mode .study-content,
+body.tablet-mode .prep-content {
   padding-left: 18px !important;
   padding-right: 18px !important;
 }
 
-/* ホーム画面：ゲームモードを横3列（または画面幅に応じて2〜3列） */
+/* ホーム画面：ゲームモードを横3列（画面幅に応じて自動調整） */
 body.tablet-mode .game-modes-grid {
   display: grid !important;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
