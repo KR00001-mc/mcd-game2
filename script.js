@@ -166,8 +166,8 @@
   const INGREDIENTS = {
     ketchup: { id: "ketchup", name: "ケチャップ", tag: "ケチャップ", color: "#d9261c", shape: "dots-red" },
     mustard: { id: "mustard", name: "マスタード", tag: "マスタード", color: "#f2c300", shape: "dots-yellow" },
-    tartar: { id: "tartar", name: "タルタルソース", tag: "タルタル", color: "#f5f5dc", shape: "sauce-white" },
-    sweet_lemon: { id: "sweet_lemon", name: "Mスイートレモンソース", tag: "レモン", color: "#fff3b0", shape: "sauce-white" },
+    tartar: { id: "tartar", name: "タルタルソース", tag: "タルタル", color: "#f5f5dc", shape: "dots-light" },
+    sweet_lemon: { id: "sweet_lemon", name: "Mスイートレモンソース", tag: "レモン", color: "#fff3b0", shape: "dots-light" },
     mustard_pepper: { id: "mustard_pepper", name: "マスタードペッパー", tag: "ペッパー", color: "#e6c27a", shape: "sauce-white" },
     bigmac_sauce: { id: "bigmac_sauce", name: "ビッグマックソース", tag: "BMソース", color: "#f4a460", shape: "sauce-white" },
     spicy_sauce: { id: "spicy_sauce", name: "スパイシーソース", tag: "スパイシー", color: "#e85d24", shape: "dots-red" },
@@ -178,7 +178,7 @@
     egg_sauce: { id: "egg_sauce", name: "タマゴソース", tag: "タマゴS", color: "#f7c844", shape: "dots-yellow" },
     tamago_tartar: { id: "tamago_tartar", name: "たまごタルタル風フィリング", tag: "玉子タルタル", color: "#f7e07e", shape: "sauce-filling" },
     premium_croquette_sauce: { id: "premium_croquette_sauce", name: "プレミアムコロッケソース 4g", tag: "コロッケS", color: "#3b1c0e", shape: "ring-dark" },
-    cheese_sauce: { id: "cheese_sauce", name: "チーズソース", tag: "チーズS", color: "#f7eed2", shape: "sauce-white" },
+    cheese_sauce: { id: "cheese_sauce", name: "チーズソース", tag: "チーズS", color: "#f7eed2", shape: "dots-light" },
     onion_gratin: { id: "onion_gratin", name: "オニオングラタンフィリング", tag: "オニオンG", color: "#542d1a", shape: "sauce-filling" },
     onion: { id: "onion", name: "オニオン 3.5g", tag: "オニオン", color: "#ffffff", shape: "onion" },
     pickles: { id: "pickles", name: "ピクルス", tag: "ピクルス", color: "#4d7c2b", shape: "pickles" },
@@ -1552,6 +1552,8 @@
       case "dots-red":
       case "dots-yellow":
         return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="10" r="4" fill="${ing.color}"/><circle cx="26" cy="16" r="4" fill="${ing.color}"/><circle cx="23" cy="25" r="4" fill="${ing.color}"/><circle cx="13" cy="25" r="4" fill="${ing.color}"/><circle cx="10" cy="16" r="4" fill="${ing.color}"/></svg>`;
+      case "dots-light":
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="18" cy="10" r="4" fill="${ing.color}" stroke="#d8d0b8" stroke-width="1"/><circle cx="26" cy="16" r="4" fill="${ing.color}" stroke="#d8d0b8" stroke-width="1"/><circle cx="23" cy="25" r="4" fill="${ing.color}" stroke="#d8d0b8" stroke-width="1"/><circle cx="13" cy="25" r="4" fill="${ing.color}" stroke="#d8d0b8" stroke-width="1"/><circle cx="10" cy="16" r="4" fill="${ing.color}" stroke="#d8d0b8" stroke-width="1"/></svg>`;
       case "dots-dark":
         return `<svg width="${size}" height="${size}" viewBox="0 0 36 36"><circle cx="14" cy="13" r="4.5" fill="${ing.color}"/><circle cx="23" cy="14" r="4.5" fill="${ing.color}"/><circle cx="18" cy="23" r="4.5" fill="${ing.color}"/></svg>`;
       case "ring-dark":
